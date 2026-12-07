@@ -79,7 +79,7 @@ export function FrameTop({ p, placed, marks, state }: FigProps) {
             {bad && (
               <g className="err-mark">
                 <rect x={x - 16} y={70} width={44} height={120} rx={6} fill="none" stroke={C.red} strokeWidth={2} strokeDasharray="6 4" />
-                {label(x + 6, 132, tx({ ru: 'не связывает', kk: 'байланыстырмайды', en: 'no link' }), 'middle', C.red)}
+                {label(x < 200 ? x + 32 : x - 20, x < 200 ? 112 : 158, tx({ ru: 'не связывает', kk: 'байланыстырмайды', en: 'no link' }), x < 200 ? 'start' : 'end', C.red)}
               </g>
             )}
           </g>,
