@@ -1,0 +1,2 @@
+/* Список видов рисунков без React — для проверки контента в Node. Сверяется с FIGURES в тестах. */
+export const FIGURE_KINDS: string[] = ['frame-top', 'part', 'channel-side', 'pitch', 'bracket-offset', 'screw-joint', 'axle', 'beam', 'spacer-stack', 'bar-cut', 'torque-arm', 'gears', 'gear-train', 'gear2', 'chain', 'belt-align', 'wheel-roll', 'tank', 'mecanum', 'servo', 'servo-dial', 'claw', 'grip-tall', 'lift', 'tip', 'robot-side', 'spool', 'hub', 'ds', 'sensor-mount', 'config', 'gamepad', 'code', 'field-plan'];

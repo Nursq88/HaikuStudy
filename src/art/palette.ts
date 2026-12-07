@@ -1,0 +1,22 @@
+/** Палитра HaikuStudy (см. docs/design.md). */
+export const C = {
+  paper: '#F8F5EB',
+  paper2: '#EFE9DA',
+  paper3: '#E3DBC6',
+  ink: '#19282B',
+  ink2: '#3B4B4E',
+  ink3: '#5A6A6C',
+  red: '#C93C28',
+  red2: '#A92F1F',
+  redLight: '#E7A091',
+  steel: '#A8B7B6',
+  steelLight: '#CFDAD9',
+  steelDark: '#7D8F8E',
+  steelDeep: '#5E6F6E',
+  teal: '#14665C',
+  tealLight: '#9CC7BF',
+  rubber: '#26302F',
+  rubber2: '#3A4544',
+  underside: '#F4E6D8',
+  gold: '#C9A227',
+} as const;
