@@ -324,9 +324,15 @@ export function FinalCelebration({ xp, run }: { xp: number; run: RunRecord | nul
           <button className="btn quiet" onClick={() => go('mission/s8-m')}>
             {t('improve')}
           </button>
-          <button className="btn quiet" onClick={() => go('review')}>
-            {t('reviewMore')}
-          </button>
+          {Object.values(p.review).some((r) => !r.done) ? (
+            <button className="btn quiet" onClick={() => go('review')}>
+              {t('reviewMore')}
+            </button>
+          ) : (
+            <button className="btn quiet" onClick={() => go('robot')}>
+              {t('myRobot')}
+            </button>
+          )}
           <button className="btn big teal" onClick={() => go('')}>
             {t('toRoute')}
           </button>

@@ -108,15 +108,19 @@ function BenchHead({ title, onShare, onAnother }: { title: string; onShare?: () 
         </svg>
       </a>
       <h1>{title}</h1>
-      {onAnother && (
-        <button className="btn quiet" onClick={onAnother}>
-          {t('anotherChallenge')}
-        </button>
-      )}
-      {onShare && (
-        <button className="btn quiet" onClick={onShare}>
-          {t('challengeFriend')}
-        </button>
+      {(onAnother || onShare) && (
+        <div className="bench-actions">
+          {onAnother && (
+            <button className="btn quiet small" onClick={onAnother}>
+              {t('anotherChallenge')}
+            </button>
+          )}
+          {onShare && (
+            <button className="btn quiet small" onClick={onShare}>
+              {t('challengeFriend')}
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

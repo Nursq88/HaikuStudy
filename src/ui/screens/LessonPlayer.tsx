@@ -103,6 +103,7 @@ export function LessonPlayer({ kind, id }: { kind: SessionKind; id: string }) {
   const [attempt, setAttempt] = useState(0);
   const teleop = useRef<RunPart | null>(null);
   const hintRef = useRef<HTMLDivElement>(null);
+  const taskRef = useRef<HTMLDivElement>(null);
   const barRef = useBarHeight<HTMLDivElement>();
   const allowed = kind === 'review' || kind === 'practice' || kind === 'daily' || isUnlocked(p, id);
 
@@ -271,6 +272,22 @@ export function LessonPlayer({ kind, id }: { kind: SessionKind; id: string }) {
     setHintOpen(!hintOpen);
   };
 
+  /** После «Попробовать ещё» поднимаем область ответа над нижней панелью, если она ушла под неё. */
+  const revealTask = () =>
+    // два кадра: сначала React убирает разбор и панель становится ниже
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const el = taskRef.current;
+        const bar = document.querySelector('[data-actionbar]');
+        if (!el || !bar) return;
+        const r = el.getBoundingClientRect();
+        const over = r.bottom - bar.getBoundingClientRect().top + 12;
+        const room = r.top - 70;
+        const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (over > 0 && room > 0) window.scrollBy({ top: Math.min(over, room), behavior: calm ? 'auto' : 'smooth' });
+      }),
+    );
+
   const pct = Math.round((Math.min(s.pos, base) / Math.max(1, base)) * 100);
   const src = kind === 'lesson' ? lessonById(id)?.source : kind === 'mission' ? missionById(id)?.source : entry ? (lessonById(entry.owner)?.source ?? missionById(entry.owner)?.source) : undefined;
 
@@ -356,7 +373,7 @@ export function LessonPlayer({ kind, id }: { kind: SessionKind; id: string }) {
             </button>
           </div>
         ) : (
-          <div key={`${taskId}-${s.pos}-${task.type === 'drive' ? attempt : 0}`}>
+          <div key={`${taskId}-${s.pos}-${task.type === 'drive' ? attempt : 0}`} ref={taskRef}>
             <TaskView
               task={task}
               answer={answer}
@@ -428,6 +445,7 @@ export function LessonPlayer({ kind, id }: { kind: SessionKind; id: string }) {
               onClick={() => {
                 setResult(null);
                 if (task.type === 'drive') setAttempt((a) => a + 1);
+                revealTask();
               }}
             >
               {t('retry')}
