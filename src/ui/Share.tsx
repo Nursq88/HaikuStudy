@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { useT } from '../i18n';
 import { Dialog } from './common';
@@ -29,10 +29,38 @@ export function shareUrl(path: string) {
   return `${origin}${pathname}#/${path}`;
 }
 
+/** Копирование с честным результатом: true только если текст действительно попал в буфер. */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    /* ниже — запасной способ */
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok: boolean;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  ta.remove();
+  return ok;
+}
+
 export function ShareDialog({ path, onClose, goalText }: { path: string; onClose: () => void; goalText: string }) {
   const { t } = useT();
   const url = shareUrl(path);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'ok' | 'fail' | null>(null);
+  const urlRef = useRef<HTMLParagraphElement>(null);
   const [big, setBig] = useState(false);
   const local = isLocalHost(window.location.hostname);
   useEffect(() => {
@@ -42,20 +70,15 @@ export function ShareDialog({ path, onClose, goalText }: { path: string; onClose
     return () => window.removeEventListener('keydown', k);
   }, [big]);
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = url;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        setCopied(true);
-      } finally {
-        ta.remove();
-      }
+    const ok = await copyText(url);
+    setCopied(ok ? 'ok' : 'fail');
+    if (!ok && urlRef.current) {
+      // выделяем ссылку, чтобы её можно было скопировать вручную
+      const r = document.createRange();
+      r.selectNodeContents(urlRef.current);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(r);
     }
   };
   const share = async () => {
@@ -73,13 +96,18 @@ export function ShareDialog({ path, onClose, goalText }: { path: string; onClose
       <div className="qr">
         <QrSvg text={url} label={url} />
       </div>
-      <p className="mono note" style={{ wordBreak: 'break-all', fontSize: '0.8rem' }}>
+      <p className="mono note" ref={urlRef} style={{ wordBreak: 'break-all', fontSize: '0.8rem' }}>
         {url}
       </p>
       <div className="toolbar">
         <button className="btn small" onClick={copy}>
-          {copied ? t('copied') : t('copyLink')}
+          {copied === 'ok' ? t('copied') : t('copyLink')}
         </button>
+        {copied === 'fail' && (
+          <span role="status" className="warn">
+            {t('copyFailed')}
+          </span>
+        )}
         {typeof navigator.share === 'function' && (
           <button className="btn quiet" onClick={share}>
             {t('shareSystem')}

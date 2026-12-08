@@ -25,10 +25,20 @@ export const lessonById = (id: string) => LESSONS.find((l) => l.id === id);
 export const missionById = (id: string) => MISSIONS.find((m) => m.id === id);
 export const sectionOf = (id: string) => SECTIONS.find((s) => s.id === id.split('-')[0]);
 
+/** Что известно курсу: ID и структура. По этим данным sanitize() проверяет сохранения и импорт. */
 export const KNOWN = {
   lessons: new Set(LESSONS.map((l) => l.id)),
   missions: new Set(MISSIONS.map((m) => m.id)),
   tasks: new Set(taskIndex.keys()),
+  lessonTasks: new Map(LESSONS.map((l) => [l.id, l.tasks.map((t) => t.id)])),
+  missionSteps: new Map(MISSIONS.map((m) => [m.id, m.steps.map((t) => t.id)])),
+  missionLessons: new Map(SECTIONS.map((s) => [s.mission.id, s.lessons.map((l) => l.id)])),
+  taskType: new Map([...taskIndex].map(([id, e]) => [id, e.task.type as string])),
+  taskOpts: new Map(
+    [...taskIndex].flatMap(([id, { task }]): [string, string[]][] =>
+      task.type === 'choice' || task.type === 'diagnose' ? [[id, task.options.map((o) => o.id)]] : task.type === 'match' ? [[id, task.right.map((r) => r.id)]] : task.type === 'order' ? [[id, task.items.map((i) => i.id)]] : [],
+    ),
+  ),
 };
 
 /** Операции маршрута по порядку: урок, урок, урок, миссия, ... */

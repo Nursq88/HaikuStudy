@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { clearAll, KEY, load, save } from '../../src/engine/storage';
+import { clearAll, KEY, load, resetStorageProbe, save } from '../../src/engine/storage';
 import { completeLesson, emptyProgress } from '../../src/engine/progress';
 
 class MemStorage {
@@ -18,9 +18,11 @@ class MemStorage {
 let mem: MemStorage;
 beforeEach(() => {
   mem = new MemStorage();
+  resetStorageProbe();
   (globalThis as unknown as { window: unknown }).window = { localStorage: mem };
 });
 afterEach(() => {
+  resetStorageProbe();
   delete (globalThis as unknown as { window?: unknown }).window;
 });
 
@@ -55,6 +57,7 @@ describe('хранилище', () => {
 
   it('без localStorage игра работает в памяти', () => {
     delete (globalThis as unknown as { window?: unknown }).window;
+    resetStorageProbe();
     expect(load().ok).toBe(false);
     expect(save(emptyProgress())).toBe(false);
   });

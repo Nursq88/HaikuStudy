@@ -2,7 +2,7 @@
  * draft — номер раздела (1..8), чей узел нарисован красным карандашом как черновик. */
 import { memo, type ReactNode } from 'react';
 import { C } from './palette';
-import { Box, COS, CylY, HoleY, P, ScrewY, ScrewZ, SH, hull, pts, ringY, ringZ, type Mode } from './iso';
+import { Box, COS, CylY, HoleY, P, ScrewY, ScrewZ, SH, hull, pts, ringY, ringZ, type Mode, type V3 } from './iso';
 import { SwallowShape } from './Swallow';
 import { SWALLOW_W } from './swallowPaths';
 
@@ -104,7 +104,7 @@ const hexR = (t: number) => {
   return 4.3 / Math.cos(a - k / 2);
 };
 
-function Axle({ x, side, mode }: { x: number; side: -1 | 1; mode: Mode }) {
+function Axle({ x, side, mode, spin }: { x: number; side: -1 | 1; mode: Mode; spin?: boolean }) {
   const y0 = side > 0 ? 40 : -230;
   const y1 = side > 0 ? 230 : -40;
   return (
@@ -116,13 +116,14 @@ function Axle({ x, side, mode }: { x: number; side: -1 | 1; mode: Mode }) {
           <polygon points={pts(ringY(x, side > 0 ? RAIL_Y + RAIL_W + 3.2 : -RAIL_Y - RAIL_W + 0.2, AZ, hexR, 24))} fill={C.ink} />
         </CylY>
       )}
+      {spin && <polygon className="spin-ring" points={pts(ringY(x, side > 0 ? RAIL_Y + RAIL_W + 4 : -RAIL_Y - RAIL_W - 4, AZ, () => 16, 36))} />}
     </g>
   );
 }
 
 const gearR = (r: number, teeth: number) => (t: number) => r + (Math.cos(t * teeth) > 0.2 ? 2.6 : -1.2);
 
-function Drive({ x, side, mode }: { x: number; side: -1 | 1; mode: Mode }) {
+function Drive({ x, side, mode, spin }: { x: number; side: -1 | 1; mode: Mode; spin?: boolean }) {
   const gy0 = side > 0 ? RAIL_Y - 18 : -RAIL_Y + 8;
   const mx = x > 0 ? x - 46 : x + 46;
   const my0 = side > 0 ? 34 : -RAIL_Y + 4;
@@ -143,11 +144,17 @@ function Drive({ x, side, mode }: { x: number; side: -1 | 1; mode: Mode }) {
       <CylY cx={x} cz={AZ} y0={gy0} y1={gy0 + 8} r={30} rf={gearR(29, 30)} band={C.steelDark} face={C.steelLight} mode={mode}>
         <polygon points={pts(ringY(x, gy0 + 8.1, AZ, () => 18, 24))} fill="none" stroke={C.steelDark} strokeWidth={0.9} />
       </CylY>
+      {spin && (
+        <>
+          <polygon className="spin-ring" points={pts(ringY(x, gy0 + 9, AZ, () => 34, 40))} />
+          <polygon className="spin-ring rev" points={pts(ringY(mx, gy0 + 9, AZ + 4, () => 18, 30))} />
+        </>
+      )}
     </g>
   );
 }
 
-function Wheel({ x, side, mode }: { x: number; side: -1 | 1; mode: Mode }) {
+function Wheel({ x, side, mode, spin }: { x: number; side: -1 | 1; mode: Mode; spin?: boolean }) {
   const y0 = side > 0 ? RAIL_Y + RAIL_W + 8 : -RAIL_Y - RAIL_W - 48;
   const y1 = y0 + 40;
   // X-конфигурация: ролики на ближней стороне наклонены в разные стороны у переднего и заднего колеса
@@ -179,6 +186,7 @@ function Wheel({ x, side, mode }: { x: number; side: -1 | 1; mode: Mode }) {
           <polygon points={pts(ringY(x, y1 + 1, AZ, hexR, 24))} fill={C.ink} />
         </g>
       )}
+      {spin && <polygon className="spin-ring" points={pts(ringY(x, y1 + 2, AZ, () => WR + 4, 48))} />}
     </g>
   );
 }
@@ -225,7 +233,7 @@ function Claw({ mode, z, open }: { mode: Mode; z: number; open: boolean }) {
   );
 }
 
-function Electronics({ mode, on }: { mode: Mode; on: boolean }) {
+function Electronics({ mode, on, signal }: { mode: Mode; on: boolean; signal?: boolean }) {
   return (
     <g>
       <Box at={[-176, -120, RAIL_Z1]} size={[230, 240, 3]} sh={SH.paper} mode={mode} sw={0.9} />
@@ -247,6 +255,18 @@ function Electronics({ mode, on }: { mode: Mode; on: boolean }) {
       {/* датчик расстояния спереди */}
       <Box at={[210, -10, RAIL_Z0 + 8]} size={[8, 20, 22]} sh={SH.dark} mode={mode} />
       {mode === 'solid' && <polygon points={pts(ringY(218.2, 0, RAIL_Z0 + 19, () => 0, 4))} />}
+      {signal && (
+        <g className="signal">
+          {/* путь сигнала: хаб → моторы колёс и датчик спереди */}
+          {[
+            [P(-105, 0, RAIL_Z1 + 26), P(-105, -110, RAIL_Z1 + 26), P(AX - 46, -110, AZ + 22)],
+            [P(-105, 0, RAIL_Z1 + 26), P(-105, 110, RAIL_Z1 + 26), P(-AX + 46, 110, AZ + 22)],
+            [P(-50, 0, RAIL_Z1 + 26), P(214, 0, RAIL_Z1 + 2), P(214, 0, RAIL_Z0 + 24)],
+          ].map((path, i) => (
+            <polyline key={i} points={pts(path)} />
+          ))}
+        </g>
+      )}
     </g>
   );
 }
@@ -269,16 +289,53 @@ function HaikuSeal() {
   );
 }
 
-export const Robot = memo(function Robot({ installed, draft, lift = 0.35, claw = 'open', table = true, title, className }: RobotProps) {
-  const frame = modeFor(1, installed, draft);
-  const axles = modeFor(2, installed, draft);
-  const drive = modeFor(3, installed, draft);
-  const wheels = modeFor(4, installed, draft);
-  const clawM = modeFor(5, installed, draft);
-  const liftM = modeFor(6, installed, draft);
-  const elec = modeFor(7, installed, draft);
+/** Смещение узла в разнесённом виде (мм в координатах робота); side — сторона для парных деталей. */
+const EXPLODE: Record<number, (side: number) => V3> = {
+  1: () => [0, 0, 0],
+  2: (sd) => [0, sd * 70, 0],
+  3: () => [0, 0, 150],
+  4: (sd) => [0, sd * 170, 0],
+  5: () => [200, 0, 40],
+  6: () => [90, 0, 0],
+  7: () => [-60, 0, 250],
+  8: () => [0, 60, 0],
+};
+/** Точки крепления узлов для выносных линий. */
+const ANCHOR: Record<number, (side: number) => V3> = {
+  1: () => [0, 0, 0],
+  2: (sd) => [AX, sd * 200, AZ],
+  3: (sd) => [AX - 46, sd * 100, AZ + 4],
+  4: (sd) => [AX, sd * (RAIL_Y + RAIL_W + 28), AZ],
+  5: () => [214, 0, RAIL_Z0 + 20],
+  6: () => [174, 0, RAIL_Z1 + 120],
+  7: () => [-105, 0, RAIL_Z1 + 25],
+  8: () => [-20, RAIL_Y + RAIL_W, RAIL_Z0 + 24],
+};
+const PAIRED = new Set([2, 4]);
+
+export interface RobotViewProps extends RobotProps {
+  /** Будущие узлы — тонким контуром. */
+  ghost?: boolean;
+  /** Разнесённый вид. */
+  explode?: boolean;
+  /** Узел с демонстрацией (вращение, сигнал и т. п.). */
+  demo?: number;
+  /** Узел, который ещё «висит» над местом установки (анимация после миссии). */
+  flyIn?: number;
+  onPick?: (n: number) => void;
+}
+
+export const Robot = memo(function Robot({ installed, draft, lift = 0.35, claw = 'open', table = true, title, className, focus, ghost, explode, demo, flyIn, onPick }: RobotViewProps) {
+  const m = (n: number): Mode | null => modeFor(n, installed, draft) ?? (ghost ? 'draft' : null);
+  const frame = modeFor(1, installed, draft) ?? (ghost ? 'draft' : null);
+  const axles = m(2);
+  const drive = m(3);
+  const wheels = m(4);
+  const clawM = m(5);
+  const liftM = m(6);
+  const elec = m(7);
   const done = installed >= 8;
-  const hasLift = installed >= 6;
+  const hasLift = installed >= 6 || (ghost && liftM !== null);
   const clawZ = hasLift ? RAIL_Z1 + 40 + lift * 160 + 60 : RAIL_Z0 + 6;
   const tableQuad = [P(-330, -300, 0), P(330, -300, 0), P(330, 300, 0), P(-330, 300, 0)];
   const dots: ReactNode[] = [];
@@ -290,10 +347,36 @@ export const Robot = memo(function Robot({ installed, draft, lift = 0.35, claw =
       }
   const shadow = ringZ(10, 0, 0, 250, 40);
   const ws = wheels === 'solid';
+  const isGhost = (n: number) => !!ghost && installed < n && draft !== n;
+  /** Обёртка узла: класс, подсветка, смещение в разнесённом виде, выбор нажатием. */
+  const N = (n: number, el: ReactNode, side = 1, key?: string) => {
+    const e = EXPLODE[n]!(side);
+    const o: [number, number] = explode ? P(...e) : flyIn === n ? P(e[0] * 1.6, e[1] * 1.6, e[2] * 1.6 + 220) : [0, 0];
+    const cls = ['rnode', `rnode-${n}`, isGhost(n) ? 'ghost' : '', focus ? (focus === n ? 'focus' : 'dim') : '', demo === n ? 'demo' : ''].filter(Boolean).join(' ');
+    return (
+      <g key={key} className={cls} data-node={n} style={{ transform: `translate(${o[0].toFixed(1)}px, ${o[1].toFixed(1)}px)` }} onClick={onPick ? () => onPick(n) : undefined}>
+        {el}
+      </g>
+    );
+  };
+  const leaders: ReactNode[] = [];
+  if (explode)
+    for (let n = 2; n <= 8; n++) {
+      if (!m(n) && !(n === 8 && (done || ghost))) continue;
+      for (const sd of PAIRED.has(n) ? [-1, 1] : [1]) {
+        const a = ANCHOR[n]!(sd);
+        const off = EXPLODE[n]!(sd);
+        const p0 = P(...a);
+        const p1 = P(a[0] + off[0], a[1] + off[1], a[2] + off[2]);
+        leaders.push(<line key={`${n}${sd}`} className={'leader' + (focus && focus !== n ? ' dim' : '')} x1={p0[0]} y1={p0[1]} x2={p1[0]} y2={p1[1]} />);
+        leaders.push(<circle key={`${n}${sd}c`} className={'leader-dot' + (focus && focus !== n ? ' dim' : '')} cx={p0[0]} cy={p0[1]} r={3} />);
+      }
+    }
+  const vb = explode ? '-560 -620 1120 980' : '-390 -340 780 590';
   return (
-    <svg viewBox="-390 -340 780 590" className={className} role="img" aria-label={title} data-installed={installed} data-draft={draft ?? undefined}>
+    <svg viewBox={vb} className={className} role="img" aria-label={title} data-installed={installed} data-draft={draft ?? undefined} data-explode={explode ? 1 : undefined}>
       {title && <title>{title}</title>}
-      {table && (
+      {table && !explode && (
         <g>
           <polygon points={pts(tableQuad)} fill={C.paper2} stroke={C.ink} strokeWidth={1.2} strokeOpacity={0.35} />
           <g fill={C.ink} opacity={0.22}>
@@ -302,61 +385,93 @@ export const Robot = memo(function Robot({ installed, draft, lift = 0.35, claw =
           <polygon points={pts(shadow.map(([x, y]) => [x, y * 0.92 + 8]))} fill={C.ink} opacity={installed > 0 ? 0.1 : 0.05} />
         </g>
       )}
+      <g className="leaders">{leaders}</g>
       {wheels && (
         <>
-          <Wheel x={-AX} side={-1} mode={wheels} />
-          <Wheel x={AX} side={-1} mode={wheels} />
+          {N(4, <Wheel x={-AX} side={-1} mode={wheels} spin={demo === 4} />, -1, 'w1')}
+          {N(4, <Wheel x={AX} side={-1} mode={wheels} spin={demo === 4} />, -1, 'w2')}
         </>
       )}
-      {!ws && (installed >= 1 || draft === 1) && <Stands />}
+      {!ws && !explode && (installed >= 1 || draft === 1) && <Stands />}
       {installed < 1 ? (
         <>
           <Rail side={-1} mode="solid" lying={!draft} />
-          {frame === 'draft' && <Cross x0={-210} mode="draft" />}
+          {frame === 'draft' && N(1, <Cross x0={-210} mode="draft" />, 1, 'c1')}
         </>
       ) : (
-        <>
-          <Rail side={-1} mode="solid" />
-          <Cross x0={-210} mode="solid" />
-        </>
+        N(
+          1,
+          <>
+            <Rail side={-1} mode="solid" />
+            <Cross x0={-210} mode="solid" />
+          </>,
+          1,
+          'f1',
+        )
       )}
       {axles && (
         <>
-          <Axle x={-AX} side={-1} mode={axles} />
-          <Axle x={AX} side={-1} mode={axles} />
+          {N(2, <Axle x={-AX} side={-1} mode={axles} spin={demo === 2} />, -1, 'a1')}
+          {N(2, <Axle x={AX} side={-1} mode={axles} spin={demo === 2} />, -1, 'a2')}
         </>
       )}
       {drive && (
         <>
-          <Drive x={-AX} side={-1} mode={drive} />
-          <Drive x={AX} side={-1} mode={drive} />
+          {N(3, <Drive x={-AX} side={-1} mode={drive} spin={demo === 3} />, -1, 'd1')}
+          {N(3, <Drive x={AX} side={-1} mode={drive} spin={demo === 3} />, -1, 'd2')}
         </>
       )}
-      {elec && <Electronics mode={elec} on={done} />}
+      {elec && N(7, <Electronics mode={elec} on={done || demo === 7} signal={demo === 7} />, 1, 'e')}
       {axles && (
         <>
-          <Axle x={-AX} side={1} mode={axles} />
-          <Axle x={AX} side={1} mode={axles} />
+          {N(2, <Axle x={-AX} side={1} mode={axles} spin={demo === 2} />, 1, 'a3')}
+          {N(2, <Axle x={AX} side={1} mode={axles} spin={demo === 2} />, 1, 'a4')}
         </>
       )}
       {drive && (
         <>
-          <Drive x={-AX} side={1} mode={drive} />
-          <Drive x={AX} side={1} mode={drive} />
+          {N(3, <Drive x={-AX} side={1} mode={drive} spin={demo === 3} />, 1, 'd3')}
+          {N(3, <Drive x={AX} side={1} mode={drive} spin={demo === 3} />, 1, 'd4')}
         </>
       )}
-      {liftM && <Lift mode={liftM} h={lift} />}
-      {installed < 1 ? frame === 'draft' && <Cross x0={194} mode="draft" /> : <Cross x0={194} mode="solid" />}
-      {clawM && <Claw mode={clawM} z={liftM === 'solid' || (liftM === 'draft' && clawM === 'solid') ? clawZ : RAIL_Z0 + 6} open={claw === 'open'} />}
-      {installed < 1 ? <Rail side={1} mode="solid" lying={!draft} /> : <Rail side={1} mode="solid" />}
-      {installed >= 1 && <Corners />}
-      {done && <HaikuSeal />}
+      {liftM && N(6, <Lift mode={liftM} h={lift} />, 1, 'l')}
+      {installed < 1 ? frame === 'draft' && N(1, <Cross x0={194} mode="draft" />, 1, 'c2') : N(1, <Cross x0={194} mode="solid" />, 1, 'c3')}
+      {clawM && N(5, <Claw mode={clawM} z={liftM === 'solid' || (liftM === 'draft' && clawM === 'solid') || (ghost && liftM) ? clawZ : RAIL_Z0 + 6} open={claw === 'open'} />, 1, 'k')}
+      {installed < 1 ? (
+        <Rail side={1} mode="solid" lying={!draft} />
+      ) : (
+        N(
+          1,
+          <>
+            <Rail side={1} mode="solid" />
+            <Corners />
+          </>,
+          1,
+          'f2',
+        )
+      )}
+      {installed === 0 && demo === 1 && <FrameOutline />}
+      {installed >= 1 && demo === 1 && N(1, <FrameOutline />, 1, 'fo')}
+      {(done || (ghost && installed < 8)) && N(8, done ? <HaikuSeal /> : <SealGhost />, 1, 's')}
       {wheels && (
         <>
-          <Wheel x={-AX} side={1} mode={wheels} />
-          <Wheel x={AX} side={1} mode={wheels} />
+          {N(4, <Wheel x={-AX} side={1} mode={wheels} spin={demo === 4} />, 1, 'w3')}
+          {N(4, <Wheel x={AX} side={1} mode={wheels} spin={demo === 4} />, 1, 'w4')}
         </>
       )}
     </svg>
   );
 });
+
+/** Контур жёсткого прямоугольника рамы (демонстрация узла 1). */
+function FrameOutline() {
+  const z = RAIL_Z1 + 1;
+  const c = [P(-210, -RAIL_Y - RAIL_W, z), P(210, -RAIL_Y - RAIL_W, z), P(210, RAIL_Y + RAIL_W, z), P(-210, RAIL_Y + RAIL_W, z)];
+  return <polygon className="demo-outline" points={pts(c)} />;
+}
+
+function SealGhost() {
+  const y = RAIL_Y + RAIL_W + 0.3;
+  const c = [P(-40, y, RAIL_Z0 + 6), P(0, y, RAIL_Z0 + 6), P(0, y, RAIL_Z0 + 42), P(-40, y, RAIL_Z0 + 42)];
+  return <polygon points={pts(c)} fill="none" stroke={C.red} strokeWidth={1.4} strokeDasharray="5 3" />;
+}

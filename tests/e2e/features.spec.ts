@@ -46,7 +46,7 @@ test('профиль: экспорт, сброс только после под�
   const file = await dl.path();
   const json = JSON.parse(readFileSync(file, 'utf8'));
   expect(json.format).toBe('haikustudy-progress');
-  expect(json.v).toBe(1);
+  expect(json.v).toBe(2);
   expect(json.xp).toBe(p.xp);
 
   // сброс: отмена ничего не удаляет
@@ -56,6 +56,10 @@ test('профиль: экспорт, сброс только после под�
   await page.getByRole('button', { name: ui('resetBtn') }).click();
   await page.getByRole('dialog').getByRole('button', { name: ui('confirmReset') }).click();
   await expect.poll(async () => (await progress(page))?.xp ?? 0).toBe(0);
+  const cleared = await progress(page);
+  expect(cleared.results).toEqual({});
+  expect(cleared.sessions).toEqual({});
+  expect(cleared.final).toBeNull();
 
   // импорт обратно
   await page.goto('./#/profile');
@@ -68,6 +72,15 @@ test('профиль: экспорт, сброс только после под�
   await page.getByTestId('import-file').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"haikustudy-progress","v":7}') });
   await expect(page.getByText(ui('importBad'))).toBeVisible();
   expect((await progress(page)).xp).toBe(p.xp);
+
+  // старый экспорт v1: предупреждение о меньшем прогрессе, после подтверждения — миграция
+  await page.getByTestId('import-file').setInputFiles(new URL('../fixtures/v1-export.json', import.meta.url).pathname);
+  const dlg = page.getByRole('dialog');
+  await expect(dlg.getByText(ui('importLess'))).toHaveCount(p.xp > 415 ? 1 : 0);
+  await dlg.getByRole('button', { name: ui('confirm') }).click();
+  await expect.poll(async () => (await progress(page)).v).toBe(2);
+  expect((await progress(page)).xp).toBe(415);
+  expect(Object.keys((await progress(page)).sessions)).toEqual(['lesson:s2-l2']);
 });
 
 test('ссылка-вызов: верная открывает задачу, неверная — понятное сообщение', async ({ page }) => {

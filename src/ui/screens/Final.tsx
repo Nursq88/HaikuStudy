@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { missionById } from '../../content/course';
 import { getScenario } from '../../content/scenarios';
-import { runInputs, runProgram } from '../../engine/sim';
+import { runProgram } from '../../engine/sim';
+import { autoPart, recordInputs, replayFrames, type RunEvent, type RunRecord, type RunSample } from '../../engine/run';
 import { useT } from '../../i18n';
 import { C } from '../../art/palette';
 import { SWALLOW } from '../../art/swallowPaths';
 import { Robot } from '../../art/Robot';
 import { Stamp } from '../../art/Stamp';
 import { FieldView } from '../sim/FieldView';
-import { loadTrace, type TracePoint } from '../finalTrace';
 import { useStore } from '../store';
 import { go } from '../router';
 
@@ -16,68 +16,72 @@ function reduced() {
   return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Эталонные траектории из решений задач финальной миссии (если игрок открыл экран в новой вкладке). */
-function referenceTrace(): { auto: TracePoint[]; teleop: TracePoint[] } {
+/** Эталонный заезд из решений финальной миссии — только как отдельная демонстрация. */
+export function referenceRecord(): RunRecord {
   const m = missionById('s8-m');
-  let auto: TracePoint[] = [];
-  let teleop: TracePoint[] = [];
+  let auto = null;
+  let teleop = null;
   for (const task of m?.steps ?? []) {
-    if (task.type === 'program' && task.scenario === 'final-auto') {
-      auto = runProgram(getScenario('final-auto'), task.solution)
-        .frames.filter((_, i) => i % 4 === 0)
-        .map((f) => ({ x: f.x, y: f.y, th: f.th }));
-    }
-    if (task.type === 'drive' && task.scenario === 'final-teleop') {
-      teleop = runInputs(getScenario('final-teleop'), task.solution).world.trail;
-    }
+    if (task.type === 'program' && task.scenario === 'final-auto') auto = autoPart(runProgram(getScenario('final-auto'), task.solution).frames);
+    if (task.type === 'drive' && task.scenario === 'final-teleop') teleop = recordInputs(getScenario('final-teleop'), task.solution).part;
   }
-  return { auto, teleop };
+  return { attempt: 'reference', auto, teleop, ok: true };
 }
 
-export function FinalCelebration({ xp }: { xp: number }) {
+type Frame = RunSample & { phase: 'auto' | 'teleop' };
+
+export function FinalCelebration({ xp, run }: { xp: number; run: RunRecord | null }) {
   const { t, num } = useT();
   const { p, today } = useStore();
   const robotRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [saved, setSaved] = useState(false);
-  const { trace, isRef } = useMemo(() => {
-    const own = loadTrace();
-    if (own.auto.length > 1 && own.teleop.length > 1) return { trace: own, isRef: false };
-    const ref = referenceTrace();
-    return { trace: { auto: own.auto.length > 1 ? own.auto : ref.auto, teleop: own.teleop.length > 1 ? own.teleop : ref.teleop }, isRef: true };
-  }, []);
-  const path = useMemo(() => [...trace.auto, ...trace.teleop], [trace]);
-  const [idx, setIdx] = useState(reduced() ? Math.max(0, path.length - 1) : 0);
-  const [playing, setPlaying] = useState(!reduced() && path.length > 1);
+  const [demo, setDemo] = useState(false);
+  const own = run && run.auto && run.teleop ? run : null;
+  const rec = useMemo(() => (demo ? referenceRecord() : own), [demo, own]);
+  const frames: Frame[] = useMemo(() => (rec ? replayFrames(rec) : []), [rec]);
+  const autoLen = rec?.auto?.samples.length ?? 0;
+  const autoEnd = rec?.auto?.samples[autoLen - 1]?.t ?? 0;
+  /** Общее время кадра: TELEOP идёт после AUTO. */
+  const T = (f: Frame) => (f.phase === 'auto' ? f.t : autoEnd + f.t);
+  const total = frames.length ? T(frames[frames.length - 1]!) : 0;
+  const [clock, setClock] = useState(reduced() ? Number.MAX_SAFE_INTEGER : 0);
+  const [playing, setPlaying] = useState(!reduced() && frames.length > 1);
+  useEffect(() => {
+    setClock(reduced() ? Number.MAX_SAFE_INTEGER : 0);
+    setPlaying(!reduced() && frames.length > 1);
+  }, [frames]);
   useEffect(() => {
     if (!playing) return;
     let raf = 0;
     let last = performance.now();
-    let acc = 0;
     const loop = (now: number) => {
-      acc += (now - last) / 1000;
+      const dt = ((now - last) / 1000) * 1.5;
       last = now;
-      const step = Math.floor(acc * 30);
-      if (step > 0) {
-        acc -= step / 30;
-        setIdx((i) => {
-          const n = Math.min(path.length - 1, i + step);
-          if (n >= path.length - 1) setPlaying(false);
-          return n;
-        });
-      }
+      setClock((c) => {
+        const n = c + dt;
+        if (n >= total) setPlaying(false);
+        return Math.min(n, total);
+      });
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [playing, path.length]);
-
+  }, [playing, total]);
+  let idx = 0;
+  for (let i = 0; i < frames.length; i++) if (T(frames[i]!) <= clock) idx = i;
   const sc = getScenario('final-auto');
-  const cur = path[idx] ?? { x: sc.start.x, y: sc.start.y, th: sc.start.th };
-  const inTeleop = idx >= trace.auto.length;
-  const delivered = idx >= path.length - 1;
-  const els = delivered ? [{ id: 'e1', x: 220, y: 145, z: 20 }] : inTeleop ? [] : idx > trace.auto.length * 0.9 ? [] : sc.elements;
-  const pose = { x: cur.x, y: cur.y, th: cur.th, lift: inTeleop ? 25 : 0, claw: (inTeleop && !delivered) || idx > trace.auto.length * 0.9 ? ('closed' as const) : ('open' as const) };
+  const f = frames[idx];
+  const inTeleop = f?.phase === 'teleop';
+  const pose = f ? { x: f.x, y: f.y, th: f.th, lift: f.lift, claw: f.claw ? ('closed' as const) : ('open' as const) } : { x: sc.start.x, y: sc.start.y, th: sc.start.th, lift: 0, claw: 'open' as const };
+  const els = f ? [{ id: sc.elements[0]?.id ?? 'e1', x: f.ex, y: f.ey, z: f.ez }] : sc.elements;
+  const events: { ev: RunEvent; phase: 'auto' | 'teleop'; at: number }[] = rec
+    ? [
+        ...(rec.auto?.events ?? []).map((ev) => ({ ev, phase: 'auto' as const, at: ev.t })),
+        ...(rec.teleop?.events ?? []).map((ev) => ({ ev, phase: 'teleop' as const, at: autoEnd + ev.t })),
+      ].filter((e) => e.ev.type !== 'start' && e.ev.type !== 'end')
+    : [];
+  const telePts = (own?.teleop?.samples ?? []).map((q) => ({ x: q.x, y: q.y }));
 
   const drawPostcard = async () => {
     const cv = canvasRef.current;
@@ -156,7 +160,7 @@ export function FinalCelebration({ xp }: { xp: number }) {
       g.strokeStyle = C.red;
       g.strokeRect(fx + z.x * k, fy + (F.h - z.y - z.h) * k, z.w * k, z.h * k);
     }
-    const line = (pts: TracePoint[], color: string, dash: number[]) => {
+    const line = (pts: { x: number; y: number }[], color: string, dash: number[]) => {
       if (pts.length < 2) return;
       g.strokeStyle = color;
       g.lineWidth = 5;
@@ -168,8 +172,14 @@ export function FinalCelebration({ xp }: { xp: number }) {
       g.stroke();
       g.setLineDash([]);
     };
-    line(trace.auto, C.teal, []);
-    line(trace.teleop, C.red, [14, 10]);
+    // открытка — только по собственной записи, без эталона
+    line(own ? (own.auto?.samples ?? []) : [], C.teal, []);
+    line(telePts, C.red, [14, 10]);
+    if (!own) {
+      g.font = "500 18px 'Golos Text', sans-serif";
+      g.fillStyle = C.ink;
+      g.fillText(t('noRunShort'), fx + 12, fy + 28);
+    }
     g.font = "600 18px 'Golos Text', sans-serif";
     g.fillStyle = '#8FC5A0';
     g.fillText(t('legendAuto'), fx, fy + F.h * k + 30);
@@ -203,7 +213,7 @@ export function FinalCelebration({ xp }: { xp: number }) {
     void drawPostcard();
     // открытка перерисовывается при смене языка
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t]);
+  }, [t, own]);
 
   const savePng = async () => {
     await drawPostcard();
@@ -234,28 +244,67 @@ export function FinalCelebration({ xp }: { xp: number }) {
       </div>
       <section>
         <h2>{t('replay')}</h2>
-        {isRef && <p className="note">{t('replayRef')}</p>}
-        <div className={'mode-banner ' + (inTeleop ? 'teleop' : 'auto')} aria-live="polite">
-          {inTeleop ? t('finalTeleop') : t('finalAuto')}
-        </div>
-        <FieldView sc={sc} pose={pose} els={els} trail={path.slice(0, idx + 1)} ghostTrail={path} label={t('replay')} />
-        <div className="toolbar">
-          <button
-            className="btn small"
-            onClick={() => {
-              setIdx(0);
-              setPlaying(!reduced());
-              if (reduced()) setIdx(path.length - 1);
-            }}
-          >
-            {t('replayPlay')}
-          </button>
-          <span className="note">
-            <span style={{ color: C.teal, fontWeight: 700 }}>━ </span>
-            {t('legendAuto')} · <span style={{ color: C.red, fontWeight: 700 }}>┅ </span>
-            {t('legendTeleop')}
-          </span>
-        </div>
+        {!own && !demo && (
+          <div className="panel" role="status">
+            <p>{t('noRunRecord')}</p>
+            <button className="btn small" style={{ marginTop: 10 }} onClick={() => setDemo(true)}>
+              {t('showReference')}
+            </button>
+          </div>
+        )}
+        {demo && (
+          <p className="note demo-note" role="status">
+            {t('replayRef')}{' '}
+            {own && (
+              <button className="linklike" onClick={() => setDemo(false)}>
+                {t('backToMine')}
+              </button>
+            )}
+          </p>
+        )}
+        {rec && (
+          <>
+            <div className={'mode-banner ' + (inTeleop ? 'teleop' : 'auto')} aria-live="polite">
+              {inTeleop ? t('finalTeleop') : t('finalAuto')}
+            </div>
+            <FieldView sc={sc} pose={pose} els={els} trail={frames.slice(0, idx + 1)} ghostTrail={frames} label={t('replay')} />
+            <div className="toolbar">
+              <button
+                className="btn small"
+                onClick={() => {
+                  setClock(reduced() ? total : 0);
+                  setPlaying(!reduced());
+                }}
+              >
+                {t('replayPlay')}
+              </button>
+              <span className="note">
+                <span style={{ color: C.teal, fontWeight: 700 }}>━ </span>
+                {t('legendAuto')} · <span style={{ color: C.red, fontWeight: 700 }}>┅ </span>
+                {t('legendTeleop')}
+              </span>
+            </div>
+            {events.length > 0 && (
+              <ol className="events" aria-label={t('runEvents')}>
+                {events.map((e, i) => (
+                  <li key={i}>
+                    <button className={'event' + (clock >= e.at ? ' past' : '')} onClick={() => (setPlaying(false), setClock(e.at))}>
+                      <span className="tnum">{e.phase === 'auto' ? 'AUTO' : 'TELEOP'} · {num(e.ev.t, 1)} {t('sec')}</span>
+                      <b>{t(`ev.${e.ev.type}` as 'ev.grab')}</b>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </>
+        )}
+        {own && !demo && (
+          <p className="note">
+            <button className="linklike" onClick={() => setDemo(true)}>
+              {t('showReference')}
+            </button>
+          </p>
+        )}
       </section>
       <section>
         <h2>{t('postcard')}</h2>

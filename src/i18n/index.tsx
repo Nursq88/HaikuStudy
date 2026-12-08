@@ -45,3 +45,17 @@ const UNITS: Record<UnitId, L> = {
 export function unitLabel(u: UnitId, lang: Lang) {
   return UNITS[u][lang];
 }
+
+/** Форма слова по числу: ru — [1, 2–4, 5+], kk — одна форма, en — [1, other]. */
+export function plural(n: number, lang: Lang, forms: { ru: [string, string, string]; kk: string; en: [string, string] }) {
+  const a = Math.abs(Math.trunc(n));
+  if (lang === 'kk') return forms.kk;
+  if (lang === 'en') return a === 1 ? forms.en[0] : forms.en[1];
+  const d10 = a % 10;
+  const d100 = a % 100;
+  if (d10 === 1 && d100 !== 11) return forms.ru[0];
+  if (d10 >= 2 && d10 <= 4 && (d100 < 12 || d100 > 14)) return forms.ru[1];
+  return forms.ru[2];
+}
+
+export const daysWord = (n: number, lang: Lang) => plural(n, lang, { ru: ['день', 'дня', 'дней'], kk: 'күн', en: ['day', 'days'] });

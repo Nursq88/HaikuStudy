@@ -361,6 +361,8 @@ export interface AutoFrame {
   els: Element[];
   dist: number;
   t: number;
+  /** робот держит элемент */
+  hold: boolean;
 }
 
 export interface AutoResult {
@@ -377,7 +379,7 @@ export function runProgram(sc: Scenario, program: Block[], limit = TIME_LIMIT): 
   const frames: AutoFrame[] = [];
   const starts: number[] = [];
   const snap = (pc: number) =>
-    frames.push({ x: w.x, y: w.y, th: w.th, lift: w.lift, claw: w.claw, pc, els: w.elements.map((e) => ({ ...e })), dist: frontDistance(sc, w), t: w.t });
+    frames.push({ x: w.x, y: w.y, th: w.th, lift: w.lift, claw: w.claw, pc, els: w.elements.map((e) => ({ ...e })), dist: frontDistance(sc, w), t: w.t, hold: !!w.holding });
   snap(-1);
   let timedOut = false;
   for (let pc = 0; pc < program.length && !w.fail; pc++) {

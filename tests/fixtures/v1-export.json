@@ -1,0 +1,572 @@
+{
+  "format": "haikustudy-progress",
+  "v": 1,
+  "lang": "kk",
+  "sound": false,
+  "xp": 415,
+  "lessons": {
+    "s1-l1": {
+      "done": true,
+      "firstTry": 4,
+      "total": 5,
+      "hints": 1,
+      "at": "2026-03-01"
+    },
+    "s1-l2": {
+      "done": true,
+      "firstTry": 4,
+      "total": 5,
+      "hints": 1,
+      "at": "2026-03-01"
+    },
+    "s1-l3": {
+      "done": true,
+      "firstTry": 4,
+      "total": 5,
+      "hints": 1,
+      "at": "2026-03-01"
+    },
+    "s2-l1": {
+      "done": true,
+      "firstTry": 4,
+      "total": 5,
+      "hints": 1,
+      "at": "2026-03-03"
+    }
+  },
+  "missions": {
+    "s1-m": {
+      "done": true,
+      "at": "2026-03-02"
+    }
+  },
+  "activity": {
+    "2026-03-01": {
+      "lessons": 3,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 35
+    },
+    "2026-03-02": {
+      "lessons": 0,
+      "missions": 1,
+      "reviews": 1,
+      "xp": 30
+    },
+    "2026-03-03": {
+      "lessons": 1,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 15
+    },
+    "2025-12-31": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-01": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-02": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-03": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-04": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-05": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-06": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-07": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-08": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-09": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-10": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-11": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-12": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-13": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-14": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-15": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-16": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-17": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-18": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-19": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-20": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-21": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-22": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-23": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-24": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-25": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-26": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-27": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-28": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-29": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-30": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-01-31": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-01": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-02": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-03": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-04": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-05": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-06": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-07": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-08": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-09": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-10": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-11": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-12": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-13": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-14": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-15": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-16": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-17": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-18": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-19": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-20": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-21": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-22": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-23": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-24": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-25": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-26": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-27": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-02-28": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-03-04": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-03-05": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-03-06": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-03-07": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-03-08": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-03-09": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    },
+    "2026-03-10": {
+      "lessons": 0,
+      "missions": 0,
+      "reviews": 1,
+      "xp": 5
+    }
+  },
+  "bestStreak": 70,
+  "review": {
+    "s2-l1-t2": {
+      "stage": 0,
+      "due": "2026-03-03",
+      "lapses": 1,
+      "done": false
+    }
+  },
+  "mistakes": [
+    {
+      "task": "s2-l1-t2",
+      "at": "2026-03-03"
+    }
+  ],
+  "reviewBonus": [
+    "2026-01-10",
+    "2026-01-11",
+    "2026-01-12",
+    "2026-01-13",
+    "2026-01-14",
+    "2026-01-15",
+    "2026-01-16",
+    "2026-01-17",
+    "2026-01-18",
+    "2026-01-19",
+    "2026-01-20",
+    "2026-01-21",
+    "2026-01-22",
+    "2026-01-23",
+    "2026-01-24",
+    "2026-01-25",
+    "2026-01-26",
+    "2026-01-27",
+    "2026-01-28",
+    "2026-01-29",
+    "2026-01-30",
+    "2026-01-31",
+    "2026-02-01",
+    "2026-02-02",
+    "2026-02-03",
+    "2026-02-04",
+    "2026-02-05",
+    "2026-02-06",
+    "2026-02-07",
+    "2026-02-08",
+    "2026-02-09",
+    "2026-02-10",
+    "2026-02-11",
+    "2026-02-12",
+    "2026-02-13",
+    "2026-02-14",
+    "2026-02-15",
+    "2026-02-16",
+    "2026-02-17",
+    "2026-02-18",
+    "2026-02-19",
+    "2026-02-20",
+    "2026-02-21",
+    "2026-02-22",
+    "2026-02-23",
+    "2026-02-24",
+    "2026-02-25",
+    "2026-02-26",
+    "2026-02-27",
+    "2026-02-28",
+    "2026-03-01",
+    "2026-03-02",
+    "2026-03-03",
+    "2026-03-04",
+    "2026-03-05",
+    "2026-03-06",
+    "2026-03-07",
+    "2026-03-08",
+    "2026-03-09",
+    "2026-03-10"
+  ],
+  "reviewOk": 0,
+  "stamps": {
+    "frame": "2026-03-02",
+    "streak3": "2026-03-03",
+    "streak7": "2026-01-06"
+  },
+  "benches": {},
+  "session": {
+    "kind": "lesson",
+    "id": "s2-l2",
+    "queue": [
+      "s2-l2-t1",
+      "s2-l2-t2",
+      "s2-l2-t3",
+      "s2-l2-t4",
+      "s2-l2-t5"
+    ],
+    "pos": 1,
+    "drafts": {},
+    "order": {},
+    "wrong": [],
+    "firstTryOk": [
+      "s2-l2-t1"
+    ],
+    "hints": 0,
+    "requeued": [],
+    "solved": 1
+  },
+  "challenges": 0,
+  "exportedAt": "2026-12-08T10:14:48.641Z"
+}

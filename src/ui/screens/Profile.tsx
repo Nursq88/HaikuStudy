@@ -3,7 +3,7 @@ import { LESSONS, SECTIONS } from '../../content/course';
 import { DAILY_GOAL_XP, STAMPS, currentStreak, emptyProgress, exportJson, longestStreak } from '../../engine/progress';
 import { lastNDays } from '../../engine/dates';
 import { installedCount } from '../../engine/unlock';
-import { clearAll, parseImport } from '../../engine/storage';
+import { clearAll, parseImportReport, type ImportReport } from '../../engine/storage';
 import { useT } from '../../i18n';
 import type { UiKey } from '../../i18n/ui';
 import { Robot } from '../../art/Robot';
@@ -11,7 +11,6 @@ import { Stamp } from '../../art/Stamp';
 import { Dialog } from '../common';
 import { useStore } from '../store';
 import { href } from '../router';
-import type { Progress } from '../../engine/progress';
 
 export default function Profile() {
   const { p, update, replace, today } = useStore();
@@ -22,7 +21,7 @@ export default function Profile() {
   const maxXp = Math.max(10, ...week.map((d) => p.activity[d]?.xp ?? 0));
   const todayXp = p.activity[day]?.xp ?? 0;
   const fileRef = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<Progress | null>(null);
+  const [pending, setPending] = useState<ImportReport | null>(null);
   const [msg, setMsg] = useState('');
   const [askReset, setAskReset] = useState(false);
   const doExport = () => {
@@ -41,7 +40,7 @@ export default function Profile() {
       setMsg(t('importBad'));
       return;
     }
-    const parsed = parseImport(await f.text());
+    const parsed = parseImportReport(await f.text());
     if (!parsed) setMsg(t('importBad'));
     else setPending(parsed);
     if (fileRef.current) fileRef.current.value = '';
@@ -174,11 +173,47 @@ export default function Profile() {
       {pending && (
         <Dialog title={t('importBtn')} onClose={() => setPending(null)}>
           <p>{t('importConfirm')}</p>
+          <table className="cmp">
+            <thead>
+              <tr>
+                <th />
+                <th>{t('importNow')}</th>
+                <th>{t('importFile')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>{t('statLessons')}</th>
+                <td className="tnum">{Object.keys(p.lessons).length}</td>
+                <td className="tnum">{Object.keys(pending.p.lessons).length}</td>
+              </tr>
+              <tr>
+                <th>{t('statMissions')}</th>
+                <td className="tnum">{Object.keys(p.missions).length}</td>
+                <td className="tnum">{Object.keys(pending.p.missions).length}</td>
+              </tr>
+              <tr>
+                <th>XP</th>
+                <td className="tnum">{p.xp}</td>
+                <td className="tnum">{pending.p.xp}</td>
+              </tr>
+            </tbody>
+          </table>
+          {pending.p.xp < p.xp && (
+            <p className="why" role="alert">
+              {t('importLess')}
+            </p>
+          )}
+          {pending.dropped && (
+            <p className="why" role="alert">
+              {t('importDropped')}
+            </p>
+          )}
           <div className="toolbar" style={{ marginTop: 12 }}>
             <button
               className="btn small"
               onClick={() => {
-                replace(pending);
+                replace(pending.p);
                 setPending(null);
                 setMsg(t('importOk'));
               }}
@@ -199,6 +234,11 @@ export default function Profile() {
               className="btn small"
               onClick={() => {
                 clearAll();
+                try {
+                  for (const k of Object.keys(sessionStorage)) if (k.startsWith('hs-anim:')) sessionStorage.removeItem(k);
+                } catch {
+                  /* нет sessionStorage */
+                }
                 replace(emptyProgress(p.lang));
                 setAskReset(false);
               }}

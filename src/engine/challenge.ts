@@ -89,3 +89,13 @@ export function autoLayout(seed: number): Scenario {
 export function isLocalHost(host: string) {
   return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1' || host.endsWith('.localhost');
 }
+
+/** Ключ конфигурации для личного рекорда. */
+export const challengeKey = (bench: Bench, seed: number) => `${bench}:${seed}`;
+
+/** Числовой результат испытания: попытки, секунды или блоки. Меньше — лучше. */
+export interface ChallengeScore {
+  kind: 'tries' | 'time' | 'blocks';
+  value: number;
+}
+export const SCORE_KIND: Record<Bench, ChallengeScore['kind']> = { gear: 'tries', mecanum: 'time', auto: 'blocks' };

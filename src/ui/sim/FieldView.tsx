@@ -12,7 +12,7 @@ export interface Pose {
   claw: 'open' | 'closed';
 }
 
-export function FieldView({ sc, pose, els, trail, wheels, label, ghostTrail }: { sc: Scenario; pose: Pose; els: Element[]; trail?: { x: number; y: number }[]; wheels?: { fl: number; fr: number; bl: number; br: number }; label?: string; ghostTrail?: { x: number; y: number }[] }) {
+export function FieldView({ sc, pose, els, trail, wheels, label, ghostTrail, stop }: { sc: Scenario; pose: Pose; els: Element[]; trail?: { x: number; y: number }[]; wheels?: { fl: number; fr: number; bl: number; br: number }; label?: string; ghostTrail?: { x: number; y: number }[]; stop?: { x: number; y: number } }) {
   const { t, num } = useT();
   const pid = useId().replace(/:/g, '');
   const H = sc.field.h;
@@ -82,11 +82,28 @@ export function FieldView({ sc, pose, els, trail, wheels, label, ghostTrail }: {
           <g key={k}>
             <rect x={x - 3.5} y={y - 6} width={7} height={12} rx={1.5} fill={wheelColor(wheels?.[k])} stroke={C.ink} strokeWidth={0.6} />
             <line x1={x - 2.5} y1={y - 2.5 * lean} x2={x + 2.5} y2={y + 2.5 * lean} stroke={C.paper} strokeWidth={0.6} />
+            {/* живое направление вращения колеса */}
+            {wheels && Math.abs(wheels[k]) > 0.05 && (
+              <path
+                className="wheel-arrow"
+                d={wheels[k] > 0 ? `M${x + (x < 0 ? -7 : 7)} ${y + 5} v-10 m-2.5 3 l2.5 -3 l2.5 3` : `M${x + (x < 0 ? -7 : 7)} ${y - 5} v10 m-2.5 -3 l2.5 3 l2.5 -3`}
+                fill="none"
+                stroke={wheels[k] > 0 ? C.teal : C.red}
+                strokeWidth={1.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            )}
           </g>
         ))}
         <rect x={-half + 7} y={-half} width={ROBOT - 14} height={ROBOT} rx={2} fill={C.steelLight} stroke={C.ink} strokeWidth={1} />
         <rect x={-8} y={-4} width={16} height={12} rx={1} fill={C.ink} />
         <polygon points={`0,${-half + 2} -5,${-half + 10} 5,${-half + 10}`} fill={C.red} />
+        {wheels && (
+          <text x={0} y={-half + 17} textAnchor="middle" fontSize={5} fontWeight={700} fill={C.ink}>
+            {t('front')}
+          </text>
+        )}
         {/* захват */}
         <rect x={-fingers - 1.5} y={-half - 10} width={3} height={11} fill={C.red} stroke={C.ink} strokeWidth={0.5} />
         <rect x={fingers - 1.5} y={-half - 10} width={3} height={11} fill={C.red} stroke={C.ink} strokeWidth={0.5} />
@@ -99,11 +116,16 @@ export function FieldView({ sc, pose, els, trail, wheels, label, ghostTrail }: {
             <rect x={e.x - 5 + 1.5} y={Y(e.y) - 5 + 1.5} width={10} height={10} rx={2} fill={C.ink} opacity={0.18} />
             <rect x={e.x - 5} y={Y(e.y) - 5} width={10} height={10} rx={2} fill={C.gold} stroke={C.ink} strokeWidth={0.9} />
             <text x={e.x} y={Y(e.y) - 8} textAnchor="middle" fontSize={6} fill={C.ink} fontWeight={700}>
-              {num(e.z, 0)} см
+              {num(e.z, 0)} {t('cm')}
             </text>
           </g>
         ))}
       <circle cx={cp.x} cy={Y(cp.y)} r={1.2} fill={C.red} opacity={0.7} />
+      {stop && (
+        <g className="stop-mark" aria-hidden="true">
+          <circle cx={stop.x} cy={Y(stop.y)} r={26} fill="none" stroke={C.red} strokeWidth={1.4} strokeDasharray="4 3" />
+        </g>
+      )}
     </svg>
   );
 }

@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { LangCtx, useT } from '../i18n';
+import { LangCtx, daysWord, useT } from '../i18n';
 import { StoreProvider, useStore } from './store';
 import { useRoute, href, go } from './router';
 import { LangSelect, NavIcon } from './common';
@@ -15,6 +15,7 @@ const Workshop = lazy(() => import('./screens/Workshop'));
 const Review = lazy(() => import('./screens/Review'));
 const Profile = lazy(() => import('./screens/Profile'));
 const Challenge = lazy(() => import('./screens/Challenge'));
+const MyRobot = lazy(() => import('./screens/MyRobot'));
 const DevGallery = import.meta.env.DEV ? lazy(() => import('./screens/DevGallery')) : null;
 
 class Boundary extends Component<{ children: ReactNode; reset: string }, { err: boolean; key: string }> {
@@ -48,9 +49,10 @@ function Crash() {
 
 function TopBar() {
   const { p, update, today } = useStore();
-  const { t } = useT();
+  const { t, lang } = useT();
   const streak = currentStreak(p, today());
   const active = !!p.activity[today()];
+  const label = `${t('streakDays', { n: streak, d: daysWord(streak, lang) })} · ${t('xp', { n: p.xp })}`;
   return (
     <header className="topbar">
       <a className="brand" href={href('')} aria-label="HaikuStudy — Haiku Robotics">
@@ -63,15 +65,38 @@ function TopBar() {
         </span>
       </a>
       <span className="spacer" />
-      <a className={'streak' + (active ? ' on' : '')} href={href('profile')} aria-label={t('streakDays', { n: streak })} title={t('streakDays', { n: streak })}>
+      <a className={'streak' + (active ? ' on' : '')} href={href('profile')} aria-label={label} title={label}>
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-          <path d="M3 17 L10 3 L17 17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-          <path d="M6.5 11h7" stroke="currentColor" strokeWidth="2" />
+          {/* серия: листок календаря с отметкой */}
+          <rect x="3" y="4" width="14" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M3 8h14M7 2.5v3M13 2.5v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M7 12.5l2 2 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <span className="tnum">{streak}</span>
+        <span className="tnum">
+          {streak} {daysWord(streak, lang)}
+        </span>
+        <span className="xp-chip tnum">{p.xp} XP</span>
       </a>
       <LangSelect value={p.lang} onChange={(l) => update((prev) => ({ ...prev, lang: l }))} />
     </header>
+  );
+}
+
+/** Переход к содержимому без смены маршрута: фокус на <main>, hash не трогаем. */
+function SkipLink() {
+  return (
+    <a
+      className="skip"
+      href="#main"
+      onClick={(e) => {
+        e.preventDefault();
+        const m = document.getElementById('main');
+        m?.focus();
+        m?.scrollIntoView({ block: 'start' });
+      }}
+    >
+      <SkipText />
+    </a>
   );
 }
 
@@ -138,7 +163,7 @@ function Shell() {
   const { p } = useStore();
   const route = useRoute();
   const [head, a, b] = route;
-  const full = head === 'lesson' || head === 'mission' || head === 'practice' || (head === 'review' && a === 'go') || head === 'result';
+  const full = head === 'lesson' || head === 'mission' || head === 'practice' || head === 'daily' || (head === 'review' && a === 'go') || head === 'result';
   let screen: ReactNode;
   let where = head ?? '';
   if (!head) screen = <Home />;
@@ -146,12 +171,14 @@ function Shell() {
   else if (head === 'mission' && a) screen = <LessonPlayer key={'m' + a} kind="mission" id={a} />;
   else if (head === 'review' && a === 'go') screen = <LessonPlayer key="rv" kind="review" id="review" />;
   else if (head === 'practice') screen = <LessonPlayer key="pr" kind="practice" id="practice" />;
+  else if (head === 'daily') screen = <LessonPlayer key="dl" kind="daily" id="daily" />;
+  else if (head === 'robot') screen = <MyRobot node={a} />;
   else if (head === 'result' && a && b) screen = <Result kind={a as SessionKind} id={b} />;
-  else if (head === 'workshop') screen = <Workshop bench={a} />;
+  else if (head === 'workshop') screen = <Workshop bench={a} seed={b} />;
   else if (head === 'review') screen = <Review />;
   else if (head === 'profile') screen = <Profile />;
   else if (head === 'glossary') screen = <Glossary />;
-  else if (head === 'c') screen = <Challenge parts={route.slice(1)} />;
+  else if (head === 'c') screen = <Challenge key={route.join('/')} parts={route.slice(1)} />;
   else if (head === 'dev' && DevGallery) screen = <DevGallery section={a} solved={b === 'solved'} />;
   else {
     where = '';
@@ -166,9 +193,7 @@ function Shell() {
         </Boundary>
       ) : (
         <div className="app withnav">
-          <a className="skip" href="#main">
-            <SkipText />
-          </a>
+          <SkipLink />
           <TopBar />
           <Nav where={where} side />
           <main className="main" id="main" tabIndex={-1}>

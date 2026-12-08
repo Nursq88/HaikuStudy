@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, type ReactNode } from 'react';
 import type { Fig, Lang } from '../content/types';
 import { LANGS } from '../content/types';
 import { FIGURES } from '../figures';
@@ -206,4 +206,24 @@ export function PartPict({ n }: { n: number }) {
       </g>
     </svg>
   );
+}
+
+/** Реальная высота фиксированной нижней панели → CSS-переменная --ab-h (отступ содержимого).
+ * Возвращает callback-ref: панель может появиться не на первом рендере. */
+export function useBarHeight<T extends HTMLElement>() {
+  const ro = useRef<ResizeObserver | null>(null);
+  useEffect(() => () => {
+    ro.current?.disconnect();
+    document.documentElement.style.removeProperty('--ab-h');
+  }, []);
+  return useCallback((el: T | null) => {
+    ro.current?.disconnect();
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty('--ab-h', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    set();
+    if (typeof ResizeObserver !== 'undefined') {
+      ro.current = new ResizeObserver(set);
+      ro.current.observe(el);
+    }
+  }, []);
 }

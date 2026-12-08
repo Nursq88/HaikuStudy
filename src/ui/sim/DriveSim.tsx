@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as RPE } fr
 import { DT, closeClaw, initWorld, judge, openClaw, stepLift, stepMotion, LIFT_MAX, type Scenario, type Verdict, type World } from '../../engine/sim';
 import { useT } from '../../i18n';
 import { FieldView } from './FieldView';
+import { Recorder, type RunPart } from '../../engine/run';
 import { verdictText } from './AutoSim';
 
 interface Cmd {
@@ -18,9 +19,16 @@ export function DriveSim({
   autoJudge = true,
   showWheels = true,
   onWorld,
+  startLabel,
+  explain,
 }: {
+  /** Показать расшифровку текущего движения (стенд Mecanum). */
+  explain?: boolean;
   sc: Scenario;
-  onVerdict?: (v: Verdict, w: World) => void;
+  /** part — запись попытки с начала (или с последнего сброса) до этого момента. */
+  onVerdict?: (v: Verdict, w: World, part: RunPart) => void;
+  /** Подпись о стартовой позиции (например, «Тренировочный старт»). */
+  startLabel?: string;
   locked?: boolean;
   autoJudge?: boolean;
   showWheels?: boolean;
@@ -28,6 +36,7 @@ export function DriveSim({
 }) {
   const { t, num } = useT();
   const world = useRef<World>(initWorld(sc));
+  const rec = useRef<Recorder>(new Recorder(world.current));
   const joy = useRef<Cmd>({ f: 0, s: 0, r: 0 });
   const keys = useRef<Record<string, boolean>>({});
   const liftTarget = useRef(world.current.lift);
@@ -53,7 +62,8 @@ export function DriveSim({
       if (code !== lastCode.current) {
         lastCode.current = code;
         setVerdict(show ? v : null);
-        cbVerdict.current?.(v, w);
+        if (show) rec.current.sample(w, true);
+        cbVerdict.current?.(v, w, v.ok ? rec.current.finish(w) : rec.current.part);
       }
     },
     [sc],
@@ -61,11 +71,12 @@ export function DriveSim({
 
   const reset = useCallback(() => {
     world.current = initWorld(sc);
+    rec.current = new Recorder(world.current);
     liftTarget.current = world.current.lift;
     joy.current = { f: 0, s: 0, r: 0 };
     lastCode.current = '';
     setVerdict(null);
-    cbVerdict.current?.({ ok: false, code: 'notReached' }, world.current);
+    cbVerdict.current?.({ ok: false, code: 'notReached' }, world.current, rec.current.part);
     force((x) => x + 1);
   }, [sc]);
 
@@ -92,6 +103,7 @@ export function DriveSim({
           } else w.wheels = { fl: 0, fr: 0, bl: 0, br: 0 };
         }
         if (moved) {
+          rec.current.sample(w);
           force((x) => (x + 1) % 1e6);
           cbWorld.current?.(w);
           if (autoJudge || w.fail) report(w);
@@ -168,17 +180,24 @@ export function DriveSim({
 
   const w = world.current;
   const toggleClaw = () => {
-    if (w.claw === 'open') closeClaw(sc, w);
-    else openClaw(sc, w);
+    if (w.claw === 'open') {
+      closeClaw(sc, w);
+      rec.current.event(w, w.holding ? 'grab' : 'emptyGrab');
+    } else {
+      openClaw(sc, w);
+      rec.current.event(w, 'release');
+    }
     force((x) => x + 1);
     report(w, true);
   };
   const liftBy = (d: number) => {
     liftTarget.current = Math.max(0, Math.min(LIFT_MAX, liftTarget.current + d));
+    rec.current.event(w, 'lift');
     force((x) => x + 1);
   };
   return (
     <div>
+      {startLabel && <p className="note start-label">{startLabel}</p>}
       <FieldView sc={sc} pose={w} els={w.elements} trail={w.trail} wheels={showWheels ? w.wheels : undefined} label={t('pose', { x: num(w.x), y: num(w.y), th: num(((w.th % 360) + 360) % 360) })} />
       <p className={'sim-status ' + (verdict ? (verdict.ok ? 'ok' : 'bad') : '')} role="status" aria-live="polite">
         {verdict ? verdictText(verdict, t, num) : t('pose', { x: num(w.x), y: num(w.y), th: num(((w.th % 360) + 360) % 360) })}
@@ -199,6 +218,7 @@ export function DriveSim({
           })}
         </div>
       )}
+      {explain && <p className="note motion-now tnum">{motionText(w.wheels, t)}</p>}
       <div className="joys">
         <div className="joy" {...stickHandlers('move')} role="application" aria-label={t('driveStick') + '. ' + t('keysHint')} tabIndex={0}>
           <div className="knob" ref={knobL} />
@@ -238,3 +258,19 @@ export function DriveSim({
 }
 
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+
+/** Расшифровка движения по командам колёс: f, s, r восстанавливаются из FL, FR, BL, BR. */
+export function motionText(wh: { fl: number; fr: number; bl: number; br: number }, t: (k: 'motionNow' | 'mStop' | 'mFwd' | 'mBack' | 'mRight' | 'mLeft' | 'mCw' | 'mCcw', v?: Record<string, string>) => string) {
+  const f = (wh.fl + wh.fr + wh.bl + wh.br) / 4;
+  const s = (wh.fl - wh.fr - wh.bl + wh.br) / 4;
+  const r = (wh.fl - wh.fr + wh.bl - wh.br) / 4;
+  const parts: string[] = [];
+  const e = 0.05;
+  if (f > e) parts.push(t('mFwd'));
+  if (f < -e) parts.push(t('mBack'));
+  if (s > e) parts.push(t('mRight'));
+  if (s < -e) parts.push(t('mLeft'));
+  if (r > e) parts.push(t('mCw'));
+  if (r < -e) parts.push(t('mCcw'));
+  return t('motionNow', { m: parts.length ? parts.join(' + ') : t('mStop') });
+}

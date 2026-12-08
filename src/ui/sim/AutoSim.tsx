@@ -118,10 +118,24 @@ export function AutoSim({
   const pose = frame ?? { x: sc.start.x, y: sc.start.y, th: sc.start.th, lift: sc.start.lift ?? 0, claw: sc.start.claw ?? 'open', els: sc.elements, dist: 0, pc: -1, t: 0 };
   const trail = useMemo(() => (res ? res.frames.slice(0, idx + 1).filter((_, i) => i % 6 === 0).map((f) => ({ x: f.x, y: f.y })) : []), [res, idx]);
   const status = done && res ? res.verdict : null;
+  // Шаг, на котором произошёл сбой: последний выполнявшийся блок.
+  const failPc = useMemo(() => {
+    if (!status || status.ok || !res) return -1;
+    for (let i = res.frames.length - 1; i >= 0; i--) if (res.frames[i]!.pc >= 0) return res.frames[i]!.pc;
+    return blocks.length - 1;
+  }, [status, res, blocks.length]);
+  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const focusFail = () => {
+    const el = inputs.current[failPc];
+    if (el) {
+      el.focus();
+      el.select();
+    }
+  };
   return (
     <div className="bench-layout">
       <div>
-        <FieldView sc={sc} pose={pose} els={pose.els} trail={trail} label={t('pose', { x: num(pose.x), y: num(pose.y), th: num(((pose.th % 360) + 360) % 360) })} />
+        <FieldView sc={sc} pose={pose} els={pose.els} trail={trail} stop={status && !status.ok ? { x: pose.x, y: pose.y } : undefined} label={t('pose', { x: num(pose.x), y: num(pose.y), th: num(((pose.th % 360) + 360) % 360) })} />
         <div className="readout" aria-live="polite" style={{ marginTop: 8 }}>
           <div>
             <span>{t('lblSensor')}</span>
@@ -137,8 +151,18 @@ export function AutoSim({
           </div>
         </div>
         <p className={'sim-status ' + (status ? (status.ok ? 'ok' : 'bad') : '')} role="status">
-          {status ? verdictText(status, t, num) : frame && frame.pc >= 0 && blocks[frame.pc] ? t('activeCmd', { c: blockText(blocks[frame.pc]!, t) }) : ''}
+          {status ? verdictText(status, t, num) : frame && frame.pc >= 0 && blocks[frame.pc] ? t('activeCmd', { c: `${frame.pc + 1}. ${blockText(blocks[frame.pc]!, t)}` }) : ''}
         </p>
+        {failPc >= 0 && blocks[failPc] && !locked && (
+          <p className="fail-step">
+            {t('failAt', { n: failPc + 1, c: blockText(blocks[failPc]!, t) })}{' '}
+            {HAS_VALUE.includes(blocks[failPc]!.kind) && (
+              <button className="linklike" onClick={focusFail}>
+                {t('fixStep', { n: failPc + 1 })}
+              </button>
+            )}
+          </p>
+        )}
         <div className="toolbar">
           <button className="btn small" onClick={playing ? () => setPlaying(false) : run} disabled={!blocks.length}>
             {playing ? t('pause') : t('run')}
@@ -158,14 +182,14 @@ export function AutoSim({
         ) : (
           <ol className="prog">
             {blocks.map((b, i) => (
-              <li key={i} className={'k-' + b.kind + (frame?.pc === i && !done ? ' active' : '')} style={{ borderLeftColor: b.kind === 'grab' || b.kind === 'release' || b.kind === 'lift' ? 'var(--red)' : b.kind === 'stop' || b.kind === 'wait' ? 'var(--ink-3)' : 'var(--teal)' }}>
+              <li key={i} className={'k-' + b.kind + (frame?.pc === i && !done ? ' active' : '') + (failPc === i ? ' fail' : '')} aria-current={frame?.pc === i && !done ? 'step' : undefined} style={{ borderLeftColor: b.kind === 'grab' || b.kind === 'release' || b.kind === 'lift' ? 'var(--red)' : b.kind === 'stop' || b.kind === 'wait' ? 'var(--ink-3)' : 'var(--teal)' }}>
                 <span className="n">{i + 1}</span>
                 <span className="body">
                   <b>{t(`blk.${b.kind}` as UiKey)}</b>
                   {HAS_VALUE.includes(b.kind) && (
                     <label>
                       <span className="sr-only">{t('value')}</span>
-                      <input type="number" inputMode="decimal" value={b.value ?? 0} step={b.kind === 'wait' ? 0.5 : 1} disabled={locked} onChange={(e) => edit(i, Math.max(-500, Math.min(500, Number(e.target.value) || 0)))} />
+                      <input ref={(el) => void (inputs.current[i] = el)} type="number" inputMode="decimal" value={b.value ?? 0} step={b.kind === 'wait' ? 0.5 : 1} disabled={locked} onChange={(e) => edit(i, Math.max(-500, Math.min(500, Number(e.target.value) || 0)))} />
                     </label>
                   )}
                   {HAS_VALUE.includes(b.kind) && (

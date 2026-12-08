@@ -108,7 +108,8 @@ describe('интервальное повторение 1 / 3 / 7', () => {
 
 describe('импорт и проверка данных', () => {
   const good = () => {
-    let p = completeLesson(emptyProgress('kk'), 's1-l1', stats, '2026-03-01').p;
+    let p = emptyProgress('kk');
+    for (const l of ['s1-l1', 's1-l2', 's1-l3']) p = completeLesson(p, l, stats, '2026-03-01').p;
     p = completeMission(p, 's1-m', '2026-03-01').p;
     return JSON.parse(JSON.stringify(p)) as Record<string, unknown>;
   };
@@ -118,7 +119,7 @@ describe('импорт и проверка данных', () => {
     expect(p).not.toBeNull();
     expect(p!.lang).toBe('kk');
     expect(p!.lessons['s1-l1']!.done).toBe(true);
-    expect(p!.xp).toBe(XP_LESSON + XP_MISSION);
+    expect(p!.xp).toBe(3 * XP_LESSON + XP_MISSION);
   });
 
   it('битый JSON, чужой формат и версия из будущего отклоняются', () => {
@@ -130,11 +131,11 @@ describe('импорт и проверка данных', () => {
   });
 
   it('XP не берётся на веру, неизвестные ID и дыры в миссиях отбрасываются', () => {
-    const raw = { ...good(), xp: 999999, lessons: { 's1-l1': { done: true }, 'evil-x': { done: true } }, missions: { 's1-m': { done: true }, 's3-m': { done: true } } };
+    const raw = { ...good(), xp: 999999, lessons: { 's1-l1': { done: true }, 's1-l2': { done: true }, 's1-l3': { done: true }, 'evil-x': { done: true } }, missions: { 's1-m': { done: true }, 's3-m': { done: true } } };
     const p = sanitize(raw, KNOWN)!;
     expect(p.lessons['evil-x']).toBeUndefined();
     expect(p.missions['s3-m']).toBeUndefined();
-    expect(p.xp).toBe(XP_LESSON + XP_MISSION);
+    expect(p.xp).toBe(3 * XP_LESSON + XP_MISSION);
   });
 
   it('штампы пересчитываются, подделать нельзя', () => {
@@ -149,6 +150,7 @@ describe('импорт и проверка данных', () => {
     expect(p.lang).toBe('ru');
     expect(p.bestStreak).toBe(0);
     expect(Object.keys(p.activity)).toEqual([]);
-    expect(p.session).toBeNull();
+    expect(p.sessions).toEqual({});
+    expect(p.last).toBeNull();
   });
 });

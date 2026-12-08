@@ -1,5 +1,5 @@
 import { findTask, lessonById, missionById } from '../../content/course';
-import { dueReviews, upcomingReviews } from '../../engine/progress';
+import { dueReviews, sessionKey, upcomingReviews } from '../../engine/progress';
 import { useT } from '../../i18n';
 import { useStore } from '../store';
 import { go } from '../router';
@@ -31,7 +31,21 @@ export default function Review() {
           <p className="lead tnum">{t('reviewDue', { n: allDue.length })}</p>
         </div>
       </div>
-      {due.length > 0 ? (
+      {(() => {
+        // начатая тренировка продолжается с того же задания
+        const open = [p.sessions[sessionKey('review', 'review')], p.sessions[sessionKey('practice', 'practice')]].find(Boolean);
+        if (!open) return null;
+        const base = open.queue.length - open.requeued.length;
+        return (
+          <div className="panel resume-card">
+            <p>{open.kind === 'review' ? t('reviewTitle') : t('freePractice')} · <span className="tnum">{t('taskOf', { i: Math.min(open.pos + 1, base), n: base })}</span></p>
+            <button className="btn big" style={{ marginTop: 10 }} onClick={() => go(open.kind === 'review' ? 'review/go' : 'practice')}>
+              {t('reviewContinue')}
+            </button>
+          </div>
+        );
+      })()}
+      {p.sessions[sessionKey('review', 'review')] ? null : due.length > 0 ? (
         <button className="btn big" onClick={() => go('review/go')}>
           {t('reviewStart', { n: due.length })}
         </button>
