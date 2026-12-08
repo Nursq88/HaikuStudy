@@ -4,7 +4,7 @@ import type { SessionKind } from '../../engine/progress';
 import { currentItem, draftSection, installedCount } from '../../engine/unlock';
 import { useT } from '../../i18n';
 import { Robot } from '../../art/Robot';
-import { Sen } from '../../art/Sen';
+import { Swallow } from '../../art/Swallow';
 import { Stamp } from '../../art/Stamp';
 import { useStore } from '../store';
 import { go } from '../router';
@@ -58,7 +58,7 @@ export function Result({ kind, id }: { kind: SessionKind; id: string }) {
             <Stamp n={section?.n} size={84} />
           </div>
         ) : (
-          <Sen pose={kind === 'lesson' ? 'fly' : 'stamp'} size={92} />
+          <Swallow pose={kind === 'lesson' ? 'fly' : 'stamp'} size={92} />
         )}
         <div>
           <h1>{title}</h1>

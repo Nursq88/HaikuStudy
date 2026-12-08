@@ -4,6 +4,7 @@ import { getScenario } from '../../content/scenarios';
 import { runInputs, runProgram } from '../../engine/sim';
 import { useT } from '../../i18n';
 import { C } from '../../art/palette';
+import { SWALLOW } from '../../art/swallowPaths';
 import { Robot } from '../../art/Robot';
 import { Stamp } from '../../art/Stamp';
 import { FieldView } from '../sim/FieldView';
@@ -88,20 +89,39 @@ export function FinalCelebration({ xp }: { xp: number }) {
     const g = cv.getContext('2d');
     if (!g) return;
     await document.fonts?.ready;
-    g.fillStyle = C.paper;
+    const CREAM = '#EFE5D5';
+    g.fillStyle = C.night;
     g.fillRect(0, 0, W, H);
-    g.strokeStyle = C.ink;
+    g.strokeStyle = C.swallowDark;
     g.lineWidth = 3;
     g.strokeRect(28, 28, W - 56, H - 56);
     g.lineWidth = 1;
     g.strokeRect(40, 40, W - 80, H - 80);
+    // ласточка Haiku в углу
+    const logo = (x: number, y: number, k: number, tones: string[]) => {
+      g.save();
+      g.translate(x, y);
+      g.scale(k, k);
+      [SWALLOW.sil, SWALLOW.mid, SWALLOW.dark].forEach((d, i) => {
+        if (!tones[i]) return;
+        g.fillStyle = tones[i]!;
+        g.fill(new Path2D(d), 'evenodd');
+      });
+      g.restore();
+    };
+    logo(990, 62, 1.25, [C.swallow, C.swallowMid, C.swallowDark]);
     // заголовок
-    g.fillStyle = C.ink;
+    g.fillStyle = CREAM;
     g.font = "800 64px 'Geologica Variable', 'Golos Text', sans-serif";
     g.fillText('HaikuStudy', 80, 132);
     g.font = "500 24px 'Golos Text', sans-serif";
-    g.fillStyle = C.teal;
+    g.fillStyle = C.swallowMid;
     g.fillText(`${t('postcardSub')} · Haiku Robotics · Almaty`, 82, 172);
+    // лист чертежа под роботом
+    g.fillStyle = C.paper;
+    g.beginPath();
+    g.roundRect(60, 200, 600, 454, 14);
+    g.fill();
     // робот
     const svg = robotRef.current?.querySelector('svg');
     if (svg) {
@@ -151,32 +171,31 @@ export function FinalCelebration({ xp }: { xp: number }) {
     line(trace.auto, C.teal, []);
     line(trace.teleop, C.red, [14, 10]);
     g.font = "600 18px 'Golos Text', sans-serif";
-    g.fillStyle = C.teal;
+    g.fillStyle = '#8FC5A0';
     g.fillText(t('legendAuto'), fx, fy + F.h * k + 30);
-    g.fillStyle = C.red;
+    g.fillStyle = '#E8735A';
     g.fillText(t('legendTeleop'), fx, fy + F.h * k + 56);
     // подпись
-    g.fillStyle = C.ink;
+    g.fillStyle = CREAM;
     g.font = "800 40px 'Geologica Variable', 'Golos Text', sans-serif";
     g.fillText(t('postcardLine'), 80, 712);
     g.font = "500 22px 'Golos Text', sans-serif";
-    g.fillStyle = C.ink;
+    g.fillStyle = C.swallowMid;
     g.fillText(`${today()} · ${num(p.xp)} XP`, 82, 745);
-    // печать
+    // печать с ласточкой
     g.save();
     g.translate(1060, 690);
     g.rotate(-0.1);
-    g.strokeStyle = C.red;
+    g.strokeStyle = C.stamp;
     g.lineWidth = 6;
     g.strokeRect(-56, -56, 112, 112);
     g.lineWidth = 2;
     g.strokeRect(-46, -46, 92, 92);
-    g.fillStyle = C.red;
-    g.font = "800 30px 'Geologica Variable', sans-serif";
+    logo(-24, -42, 0.5, [C.stamp]);
+    g.fillStyle = C.stamp;
     g.textAlign = 'center';
-    g.fillText('HAIKU', 0, 2);
     g.font = "700 16px 'Golos Text', sans-serif";
-    g.fillText('FTC · 8/8', 0, 28);
+    g.fillText('FTC · 8/8', 0, 36);
     g.restore();
   };
 

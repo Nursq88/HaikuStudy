@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { C } from './palette';
 
-const COS = Math.cos(Math.PI / 6);
+export const COS = Math.cos(Math.PI / 6);
 export type V3 = [number, number, number];
 export type Pt = [number, number];
 

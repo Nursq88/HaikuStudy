@@ -3,7 +3,7 @@ import { dueReviews, upcomingReviews } from '../../engine/progress';
 import { useT } from '../../i18n';
 import { useStore } from '../store';
 import { go } from '../router';
-import { Sen } from '../../art/Sen';
+import { Swallow } from '../../art/Swallow';
 
 export default function Review() {
   const { p, today } = useStore();
@@ -25,7 +25,7 @@ export default function Review() {
   return (
     <div className="wrap">
       <div className="page-title" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <Sen pose={due.length ? 'point' : 'watch'} size={72} />
+        <Swallow pose={due.length ? 'point' : 'watch'} size={72} />
         <div>
           <h1>{t('reviewTitle')}</h1>
           <p className="lead tnum">{t('reviewDue', { n: allDue.length })}</p>

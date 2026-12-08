@@ -107,12 +107,17 @@ export async function next(page: Page, lang: Lang = 'ru') {
 
 /** Решает задания, пока не появится экран итога. */
 export async function solveUntilResult(page: Page, lang: Lang = 'ru', max = 30) {
+  // сессия начинается с задания: ждём, пока экран сменится после клика
+  await page.locator('main[data-task]').waitFor();
+  const nextBtn = page.getByRole('button', { name: ui('next', lang), exact: true });
   for (let i = 0; i < max; i++) {
     if (await page.locator('main[data-task]').count()) {
       await answerCorrectly(page, lang);
       await check(page, lang);
-      await expect(page.getByRole('button', { name: ui('next', lang), exact: true })).toBeVisible();
+      await expect(nextBtn).toBeVisible();
       await next(page, lang);
+      // кнопка «Дальше» пропадает, когда открылось следующее задание или итог
+      await expect(nextBtn).toHaveCount(0);
     } else return;
   }
   throw new Error('урок не закончился');

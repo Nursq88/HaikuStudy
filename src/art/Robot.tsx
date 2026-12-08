@@ -2,7 +2,9 @@
  * draft — номер раздела (1..8), чей узел нарисован красным карандашом как черновик. */
 import { memo, type ReactNode } from 'react';
 import { C } from './palette';
-import { Box, CylY, HoleY, P, ScrewY, ScrewZ, SH, hull, pts, ringY, ringZ, type Mode } from './iso';
+import { Box, COS, CylY, HoleY, P, ScrewY, ScrewZ, SH, hull, pts, ringY, ringZ, type Mode } from './iso';
+import { SwallowShape } from './Swallow';
+import { SWALLOW_W } from './swallowPaths';
 
 export interface RobotProps {
   installed: number;
@@ -250,16 +252,19 @@ function Electronics({ mode, on }: { mode: Mode; on: boolean }) {
 }
 
 function HaikuSeal() {
-  // Печать Haiku на ближней боковине (появляется после финала)
+  // Пластина с ласточкой Haiku на ближней боковине (появляется после финала)
   const y = RAIL_Y + RAIL_W + 0.3;
   const c = [P(-40, y, RAIL_Z0 + 6), P(0, y, RAIL_Z0 + 6), P(0, y, RAIL_Z0 + 42), P(-40, y, RAIL_Z0 + 42)];
-  const inner = [P(-36, y, RAIL_Z0 + 9), P(-4, y, RAIL_Z0 + 9), P(-4, y, RAIL_Z0 + 39), P(-36, y, RAIL_Z0 + 39)];
+  // логотип (u вправо, v вниз) ложится в плоскость боковины: x растёт с u, z убывает с v
+  const k = 0.3;
+  const [ex, ey] = P(-20 - (SWALLOW_W * k) / 2, y, RAIL_Z0 + 39);
+  const m = [k * COS, k * 0.5, 0, k, ex, ey].map((v) => +v.toFixed(3)).join(' ');
   return (
     <g>
-      <polygon points={pts(c)} fill={C.red} stroke={C.red2} strokeWidth={1} />
-      <polygon points={pts(inner)} fill="none" stroke={C.paper} strokeWidth={1.2} />
-      <polyline points={pts([P(-31, y, RAIL_Z0 + 16), P(-20, y, RAIL_Z0 + 24), P(-9, y, RAIL_Z0 + 33)])} fill="none" stroke={C.paper} strokeWidth={2} />
-      <polyline points={pts([P(-20, y, RAIL_Z0 + 24), P(-14, y, RAIL_Z0 + 14)])} fill="none" stroke={C.paper} strokeWidth={2} />
+      <polygon points={pts(c)} fill={C.night} stroke={C.swallowDark} strokeWidth={1} />
+      <g transform={`matrix(${m})`}>
+        <SwallowShape tone="light" />
+      </g>
     </g>
   );
 }

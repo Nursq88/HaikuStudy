@@ -3,7 +3,7 @@ import { LangCtx, useT } from '../i18n';
 import { StoreProvider, useStore } from './store';
 import { useRoute, href, go } from './router';
 import { LangSelect, NavIcon } from './common';
-import { SenMark } from '../art/Sen';
+import { SwallowMark } from '../art/Swallow';
 import { Home } from './screens/Home';
 import { LessonPlayer } from './screens/LessonPlayer';
 import { Result } from './screens/Result';
@@ -54,7 +54,7 @@ function TopBar() {
   return (
     <header className="topbar">
       <a className="brand" href={href('')} aria-label="HaikuStudy — Haiku Robotics">
-        <SenMark size={34} />
+        <SwallowMark size={40} tile={false} className="brand-mark" />
         <span>
           <span className="wordmark">
             Haiku<b>Study</b>

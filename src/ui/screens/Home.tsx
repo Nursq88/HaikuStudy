@@ -3,7 +3,7 @@ import { ROUTE, SECTIONS, type RouteItem } from '../../content/course';
 import { currentItem, draftSection, installedCount, isDone, lockReason } from '../../engine/unlock';
 import { useT } from '../../i18n';
 import { Robot } from '../../art/Robot';
-import { Sen } from '../../art/Sen';
+import { Swallow } from '../../art/Swallow';
 import { Stamp } from '../../art/Stamp';
 import { PartPict } from '../common';
 import { useStore } from '../store';
@@ -22,8 +22,8 @@ export function TableScene({ compact }: { compact?: boolean }) {
   return (
     <figure className="scene" style={{ margin: compact ? undefined : undefined }}>
       <Robot installed={inst} draft={draft} className="robot" title={t('robotAlt', { n: inst })} />
-      <div className="sen-on-table" aria-hidden="true">
-        <Sen pose={inst >= 8 ? 'fly' : draft ? 'point' : 'watch'} size={120} />
+      <div className="swallow-on-table" aria-hidden="true">
+        <Swallow pose={inst >= 8 ? 'fly' : draft ? 'point' : 'watch'} size={120} />
       </div>
       <figcaption className="caption">
         {built.length ? t('installedParts', { list: built.join(', ') }) : t('nothingYet')}

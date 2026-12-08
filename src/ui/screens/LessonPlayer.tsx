@@ -16,7 +16,7 @@ import {
 } from '../../engine/progress';
 import { isUnlocked } from '../../engine/unlock';
 import { useT } from '../../i18n';
-import { Sen } from '../../art/Sen';
+import { Swallow } from '../../art/Swallow';
 import { Stamp } from '../../art/Stamp';
 import { useStore } from '../store';
 import { go } from '../router';
@@ -288,7 +288,7 @@ export function LessonPlayer({ kind, id }: { kind: SessionKind; id: string }) {
       <div className={'actionbar' + (result ? (result.ok ? ' ok' : ' bad') : '')}>
         {result && (
           <div className={'feedback ' + (result.ok ? 'ok' : 'bad')} role="status" aria-live="assertive">
-            <div className={result.ok ? 'stamp-hit' : ''}>{result.ok ? <Stamp size={60} /> : <Sen pose="tilt" size={64} />}</div>
+            <div className={result.ok ? 'stamp-hit' : ''}>{result.ok ? <Stamp size={60} /> : <Swallow pose="tilt" size={64} />}</div>
             <div className="scroll">
               <div className="verdict">{result.ok ? t('correct') : t('wrong')}</div>
               <p>{result.ok ? tx(task.explain) : feedback}</p>

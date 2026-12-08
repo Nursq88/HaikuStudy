@@ -7,7 +7,7 @@ import { lessonById } from '../../content/course';
 import type { Block } from '../../content/types';
 import { useStore } from '../store';
 import { go, href } from '../router';
-import { Sen } from '../../art/Sen';
+import { Swallow } from '../../art/Swallow';
 import { GearPlayground } from './Workshop';
 import { DriveSim } from '../sim/DriveSim';
 import { AutoSim } from '../sim/AutoSim';
@@ -21,7 +21,7 @@ export default function Challenge({ parts }: { parts: string[] }) {
   if (!spec) {
     return (
       <div className="wrap" style={{ paddingTop: 24 }}>
-        <Sen pose="think" size={96} />
+        <Swallow pose="think" size={96} />
         <h1 style={{ marginTop: 8 }}>{t('challengeTitle')}</h1>
         <p className="lead">{t('challengeBad')}</p>
         <button className="btn" style={{ marginTop: 16 }} onClick={() => go('')}>
@@ -40,7 +40,7 @@ export default function Challenge({ parts }: { parts: string[] }) {
   return (
     <div className="wrap wide">
       <div className="page-title" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <Sen pose="point" size={72} />
+        <Swallow pose="point" size={72} />
         <div>
           <h1>{t('challengeTitle')}</h1>
           <p className="lead">{t('challengeLead')}</p>
