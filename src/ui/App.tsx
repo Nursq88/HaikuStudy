@@ -72,10 +72,12 @@ function TopBar() {
           <path d="M3 8h14M7 2.5v3M13 2.5v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           <path d="M7 12.5l2 2 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <span className="tnum">
-          {streak} {daysWord(streak, lang)}
-        </span>
-        <span className="xp-chip tnum">{p.xp} XP</span>
+        {streak > 0 && (
+          <span className="tnum streak-days">
+            {streak} {daysWord(streak, lang)}
+          </span>
+        )}
+        <span className={'tnum' + (streak > 0 ? ' xp-chip' : '')}>{p.xp} XP</span>
       </a>
       <LangSelect value={p.lang} onChange={(l) => update((prev) => ({ ...prev, lang: l }))} />
     </header>

@@ -75,6 +75,13 @@ export async function answerCorrectly(page: Page, lang: Lang = 'ru') {
     case 'place': {
       const want: Record<string, string> = {};
       for (const s of task.slots) want[s.id] = s.accepts[0]!;
+      // простая сборка (все места принимают одно и то же): выбор пары примеряет её целиком
+      const whole = task.slots.length > 1 && task.slots.every((s) => s.accepts.join() === task.slots[0]!.accepts.join());
+      if (whole) {
+        const part = main.locator('.tray').getByRole('radio').filter({ hasText: tx(task.tray.find((x) => x.id === want[task.slots[0]!.id])!.label) });
+        if ((await part.getAttribute('aria-checked')) !== 'true') await part.click();
+        break;
+      }
       for (const s of task.slots) {
         const part = main.locator('.tray').getByRole('radio').filter({ hasText: tx(task.tray.find((x) => x.id === want[s.id])!.label) });
         // выбранная деталь остаётся выбранной — повторный клик снял бы выбор

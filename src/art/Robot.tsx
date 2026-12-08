@@ -372,7 +372,7 @@ export const Robot = memo(function Robot({ installed, draft, lift = 0.35, claw =
         leaders.push(<circle key={`${n}${sd}c`} className={'leader-dot' + (focus && focus !== n ? ' dim' : '')} cx={p0[0]} cy={p0[1]} r={3} />);
       }
     }
-  const vb = explode ? '-560 -620 1120 980' : '-390 -340 780 590';
+  const vb = explode ? '-530 -600 1060 880' : '-390 -340 780 590';
   return (
     <svg viewBox={vb} className={className} role="img" aria-label={title} data-installed={installed} data-draft={draft ?? undefined} data-explode={explode ? 1 : undefined}>
       {title && <title>{title}</title>}

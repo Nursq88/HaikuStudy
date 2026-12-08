@@ -83,6 +83,9 @@ export function LangSelect({ value, onChange }: { value: Lang; onChange: (l: Lan
   return (
     <label className="langsel">
       <span className="sr-only">{t('language')}</span>
+      <span className="lang-code" aria-hidden="true">
+        {value === 'kk' ? 'KZ' : value.toUpperCase()}
+      </span>
       <select value={value} onChange={(e) => onChange(e.target.value as Lang)} aria-label={t('language')}>
         {LANGS.map((l) => (
           <option key={l} value={l} lang={l}>

@@ -55,7 +55,7 @@ export default function MyRobot({ node }: { node?: string }) {
   const linkTarget = info ? (info.link.kind === 'bench' ? `workshop/${info.link.id}` : isUnlocked(p, info.link.id) ? `lesson/${info.link.id}` : null) : null;
 
   return (
-    <div className="wrap myrobot">
+    <div className="wrap wide myrobot">
       <div className="page-title">
         <h1>{t('myRobot')}</h1>
         <p className="lead">{t('nodesBuilt', { a: inst, b: 8 })}</p>
@@ -69,7 +69,7 @@ export default function MyRobot({ node }: { node?: string }) {
         </button>
       </div>
       <div className="myrobot-grid">
-        <figure className={'scene robot-stage' + (explode ? ' exploded' : '')}>
+        <figure className={'sheet robot-stage' + (explode ? ' exploded' : '')}>
           <Robot
             installed={inst}
             draft={draft}
@@ -80,9 +80,11 @@ export default function MyRobot({ node }: { node?: string }) {
             lift={motion.lift}
             claw={motion.claw}
             onPick={pick}
+            table={!explode}
             className="robot"
             title={t('robotAlt', { n: inst })}
           />
+          <figcaption className="stage-cap">{explode ? t('explodedCap') : t('assembledCap')}</figcaption>
         </figure>
         <div className="node-panel">
           {info && sec ? (

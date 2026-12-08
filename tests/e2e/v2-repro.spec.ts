@@ -205,7 +205,9 @@ test('1.4 финал до победы реальным управлением: 
   // разворот на восток, вверх по полю, к полке
   await pulse(page, 'KeyE', (p) => p.th >= 86 && p.th <= 120, 50);
   await pulse(page, 'ArrowLeft', (p) => p.y >= 140, 60);
-  await pulse(page, 'ArrowUp', (p) => p.x >= 172, 50);
+  // элемент на 27 см впереди центра: зона полки начинается с x 200; подходим короткими нажатиями, не задевая полку
+  await pulse(page, 'ArrowUp', (p) => p.x >= 168, 50);
+  await pulse(page, 'ArrowUp', (p) => p.x >= 176, 20);
   await page.getByRole('button', { name: ui('clawToggleOpen') }).click();
   await expect(page.locator('.sim-status.ok')).toBeVisible({ timeout: 4000 });
   await check(page);

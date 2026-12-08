@@ -153,7 +153,7 @@ export const UI = {
   direction: u('Направление', 'Бағыт', 'Direction'),
   cw: u('по часовой', 'сағат тілімен', 'clockwise'),
   ccw: u('против часовой', 'сағат тіліне қарсы', 'counter-clockwise'),
-  opposite: u('обратно входу', 'кіріске қарсы', 'opposite to input'),
+  opposite: u('в обратную сторону', 'кері бағытта', 'the opposite way'),
   same: u('как у входа', 'кіріспен бірдей', 'same as input'),
   play: u('Запустить', 'Іске қосу', 'Run'),
   pause: u('Пауза', 'Кідірту', 'Pause'),
@@ -185,7 +185,7 @@ export const UI = {
   outOfBounds: u('Робот выехал за границу поля.', 'Робот алаң шекарасынан шығып кетті.', 'The robot left the field.'),
   hitWall: u('Робот задел стенку.', 'Робот қабырғаға тиді.', 'The robot hit a wall.'),
   targetHit: u('Есть попадание в цель!', 'Мақсатқа тиді!', 'Target reached!'),
-  mecanumGoal: u('Цель: заехать в красную зону, не задев стенки.', 'Мақсат: қабырғаға тимей, қызыл аймаққа кіру.', 'Goal: drive into the red zone without touching walls.'),
+  mecanumGoal: u('Заехать в красную зону, не задев стенки.', 'Қабырғаға тимей, қызыл аймаққа кіру.', 'Drive into the red zone without touching the wall.'),
   time: u('Время: {t} с', 'Уақыт: {t} с', 'Time: {t} s'),
   heading: u('Курс {d}°', 'Бағыт {d}°', 'Heading {d}°'),
   pose: u('x {x} см, y {y} см, курс {th}°', 'x {x} см, y {y} см, бағыт {th}°', 'x {x} cm, y {y} cm, heading {th}°'),
@@ -470,6 +470,11 @@ export const UI = {
   newBest: u('Новый личный рекорд на этом поле!', 'Осы алаңдағы жаңа жеке рекорд!', 'New personal best on this field!'),
   failAt: u('Сбой на шаге {n}: {c}.', '{n}-қадамда ақау: {c}.', 'Failed at step {n}: {c}.'),
   fixStep: u('Исправить шаг {n}', '{n}-қадамды түзету', 'Fix step {n}'),
+  youWillLearn: u('Научишься {x}.', 'Үйренесің: {x}.', 'You will learn to {x}.'),
+  opensInOrder: u('Следующие шаги открываются по порядку — после текущего.', 'Келесі қадамдар ретімен ашылады — ағымдағыдан кейін.', 'The next steps open in order, after the current one.'),
+  'ins.placeWhole': u('Выбери пару деталей — примерка сразу появится на чертеже. Передумал — выбери другую.', 'Бөлшектер жұбын таңда — сызбада бірден көрінеді. Ойың өзгерсе — басқасын таңда.', 'Pick a pair of parts — the fitting appears on the drawing. Changed your mind? Pick another.'),
+  assembledCap: u('Тонкий контур — узлы, которые ещё впереди. Нажми на узел, чтобы узнать, что он делает.', 'Жіңішке контур — алдағы түйіндер. Не істейтінін білу үшін түйінді бас.', 'Thin outlines are the nodes still ahead. Tap a node to see what it does.'),
+  explodedCap: u('Узлы раздвинуты вдоль осей; пунктир ведёт к месту установки.', 'Түйіндер осьтер бойымен ажыратылған; пунктир орнату орнына апарады.', 'Nodes are pulled apart along the axes; dashed lines lead to where each one mounts.'),
 } satisfies Record<string, L>;
 
 export type UiKey = keyof typeof UI;

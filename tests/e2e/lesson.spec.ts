@@ -9,8 +9,8 @@ test('урок 1: ошибка видна на чертеже, исправле�
   await expect(main).toBeVisible();
 
   // Ошибка: колёса вместо поперечин
+  // простая сборка: выбор пары сразу примеряет её на все места
   await main.locator('.tray').getByRole('radio').filter({ hasText: /колес/i }).click();
-  await main.getByRole('button', { name: /Примерить на все/ }).click();
   await check(page);
   await expect(page.locator('.feedback.bad')).toBeVisible();
   // на чертеже ошибка показана там, где она есть: колёса не связывают боковины

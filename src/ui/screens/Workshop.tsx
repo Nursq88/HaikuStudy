@@ -147,7 +147,7 @@ function GearPicker({ label, value, onChange, disabled }: { label: string; value
           ‹
         </button>
         <output className="tnum" aria-live="polite">
-          {value} {t('teeth')}
+          {t('teeth', { n: value })}
         </output>
         <button className="btn quiet small" disabled={disabled || i >= GEAR_TEETH.length - 1} onClick={() => onChange(GEAR_TEETH[i + 1]!)} aria-label={`${label}: +`}>
           ›

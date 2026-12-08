@@ -329,7 +329,7 @@ export function LessonPlayer({ kind, id }: { kind: SessionKind; id: string }) {
           </div>
         )}
         <div className="task-tools">
-          <p className="ins">{t(`ins.${task.type}` as 'ins.choice')}</p>
+          <p className="ins">{task.type === 'place' && task.slots.length > 1 && task.slots.every((sl) => sl.accepts.join() === task.slots[0]!.accepts.join()) ? t('ins.placeWhole') : t(`ins.${task.type}` as 'ins.choice')}</p>
           {showIntroBtn && !isFirstOfLesson && (
             <button className="linklike small" onClick={() => setIntroOpen(true)}>
               {t('howItWorks')}

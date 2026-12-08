@@ -1742,6 +1742,54 @@ input[type='range'] {
 
 /* ---------- Широкий экран ---------- */
 /* ================= V2 ================= */
+.langsel {
+  position: relative;
+}
+.lang-code {
+  display: none;
+}
+@media (max-width: 520px) {
+  /* узкая шапка: вместо «RU · Русский» — код языка, список остаётся полным */
+  .langsel select {
+    width: 64px;
+    color: transparent;
+  }
+  .langsel select option {
+    color: var(--ink);
+  }
+  .lang-code {
+    display: block;
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .brand small {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .streak svg {
+    display: none;
+  }
+  .streak {
+    padding: 0 8px;
+    margin-left: 6px;
+  }
+  .wordmark {
+    font-size: 1.02rem;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .topbar {
+    gap: 6px;
+  }
+}
 .streak .xp-chip {
   border-left: 1px solid var(--line);
   padding-left: 7px;
@@ -1940,9 +1988,31 @@ input[type='range'] {
 }
 .robot-stage {
   margin: 4px -16px 0;
+  background: var(--sheet);
+  background-image: radial-gradient(circle, rgba(21, 19, 15, 0.16) 0.8px, transparent 1px);
+  background-size: 14px 14px;
+  padding: 6px 0 8px;
 }
 .robot-stage .robot {
-  aspect-ratio: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.stage-cap {
+  font-size: 0.8rem;
+  color: var(--ink-3);
+  text-align: center;
+  padding: 0 12px;
+}
+.robot-stage .rnode.ghost * {
+  stroke: rgba(21, 19, 15, 0.3) !important;
+}
+.node-card h2::first-letter,
+.node-item .nm::first-letter {
+  text-transform: uppercase;
+}
+.node-item .nm {
+  display: block;
 }
 .rnode {
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s;
@@ -2509,5 +2579,29 @@ table.cmp td {
   }
   .rnode {
     transition: none !important;
+  }
+}
+.cta-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (max-width: 1023px) and (max-height: 760px) {
+  /* низкий телефон: робот и главное действие на первом экране */
+  .mobile-scene .scene .robot {
+    max-height: 30dvh;
+  }
+  .hero {
+    padding-top: 8px;
+  }
+  .what {
+    margin-top: 2px;
+  }
+}
+@media (max-width: 400px) {
+  .now-part {
+    display: none;
   }
 }

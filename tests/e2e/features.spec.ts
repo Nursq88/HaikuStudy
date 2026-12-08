@@ -116,12 +116,12 @@ test('финал: AUTO собирается в интерфейсе, дальш�
   await check(page);
   await next(page);
   // шаг 2 — AUTO
-  await expect(page.getByRole('status').filter({ hasText: 'AUTO' })).toBeVisible();
+  await expect(page.locator('.mode-banner.auto')).toBeVisible();
   await answerCorrectly(page);
   await check(page);
   await expect(page.locator('.feedback.ok')).toBeVisible();
   await next(page);
-  await expect(page.getByRole('status').filter({ hasText: 'TELEOP' })).toBeVisible();
+  await expect(page.locator('.mode-banner').filter({ hasText: 'TELEOP' })).toBeVisible();
 });
 
 test('финал: поражение в AUTO объясняется, можно исправить', async ({ page }) => {

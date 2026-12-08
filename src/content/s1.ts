@@ -18,11 +18,7 @@ export const S1: Section = {
           id: 's1-l1-t1',
           type: 'place',
           goal: t('Соединить боковины поперечинами', 'Бүйірлерді көлденең бөліктермен біріктіру', 'Join the side rails with cross members'),
-          prompt: t(
-            'Две длинные боковины (side rails) лежат без связи и смещаются от любого толчка. Поперечина (cross member) держит их на заданном расстоянии. Какие детали соединят боковины спереди и сзади?',
-            'Екі ұзын бүйірлік бөлік (side rails) байланыссыз жатыр және кез келген итеруден жылжиды. Көлденең бөлік (cross member) оларды белгілі қашықтықта ұстайды. Бүйірлерді алдынан және артынан қандай бөлшектер біріктіреді?',
-            'Two long side rails lie unconnected and shift at the slightest push. A cross member holds them at a set distance. Which parts will join the rails at the front and back?',
-          ),
+          prompt: t('Чем соединить боковины рамы спереди и сзади?', 'Раманың бүйірлерін алдынан және артынан немен біріктіресің?', 'What joins the frame’s side rails at the front and back?'),
           fig: { k: 'frame-top', v: 'loose' },
           hint: t('Между боковинами изнутри 324 мм. Деталь должна дотянуться от одной боковины до другой.', 'Бүйірлердің арасы ішінен 324 мм. Бөлшек бір бүйірден екіншісіне жетуі керек.', 'The inside gap between the rails is 324 mm. The part must reach from one rail to the other.'),
           explain: t('Поперечины длиной 324 мм ровно перекрывают зазор. Уголки и винты в углах держат их на месте — теперь боковины стоят на заданном расстоянии. Жёсткость против перекоса дадут крепления, это будет в уроке 3.', '324 мм көлденең бөліктер саңылауды дәл жабады. Бұрыштардағы бұрыштықтар мен бұрандалар оларды орнында ұстайды — енді бүйірлер белгілі қашықтықта тұр. Қисаюға қарсы қатаңдықты бекіткіштер береді, бұл 3-сабақта.', 'The 324 mm cross members span the gap exactly. Brackets and screws at the corners hold them — the rails now sit at a fixed distance. Resistance to racking comes from the fasteners; that is lesson 3.'),

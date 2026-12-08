@@ -42,12 +42,13 @@ export function TableScene({ fresh }: { fresh?: boolean }) {
       <figcaption className="caption">
         <span className="nodes-count">
           <b className="tnum">{t('nodesBuilt', { a: inst, b: 8 })}</b>
-          {cur && <> · {t('nowBuilding', { part: tx(active.part) })}</>}
+          {cur && <span className="now-part"> · {t('nowBuilding', { part: tx(active.part) })}</span>}
+          {' · '}
+          <a className="linklike small" href={href('robot')}>
+            {t('myRobot')} →
+          </a>
         </span>
         {draft ? <span className="draft-note">{t('draftNote')}</span> : null}
-        <a className="linklike small" href={href('robot')}>
-          {t('openMyRobot')} →
-        </a>
       </figcaption>
     </figure>
   );
@@ -95,7 +96,7 @@ export function MainCta() {
     label = fresh ? t('ctaFirst') : cur.kind === 'mission' ? t('ctaMission') : t('ctaLesson');
     meta = cur.kind === 'lesson' ? t('minutes', { n: cur.lesson.minutes }) : t('stepsN', { n: cur.mission.steps.length });
     target = `${cur.kind}/${cur.id}`;
-    sub = fresh ? '' : itemTitle(cur, tx);
+    sub = '';
   }
   return (
     <div className="cta-block">
@@ -220,6 +221,7 @@ function Route() {
                   })}
                 </ol>
               )}
+              {active && items.some((it) => lockReason(p, it)) && <p className="note sec-why">{t('opensInOrder')}</p>}
             </li>
           );
         })}
@@ -244,7 +246,7 @@ export function Home() {
               {t('section', { n: section.n })} · {tx(section.title)}
             </div>
             <h1>{fresh ? t('freshTitle') : cur ? itemTitle(cur, tx) : t('courseDone')}</h1>
-            <p className="goal">{fresh ? t('firstGoal') : cur?.kind === 'mission' ? tx(cur.mission.brief) : cur ? tx(cur.lesson.learn) : t('finalWin')}</p>
+            <p className="goal">{fresh ? t('firstGoal') : cur?.kind === 'mission' ? tx(cur.mission.brief) : cur ? t('youWillLearn', { x: tx(cur.lesson.learn) }) : t('finalWin')}</p>
             {fresh && (
               <div className="what">
                 <button className="linklike small" aria-expanded={whatOpen} onClick={() => setWhatOpen(!whatOpen)}>

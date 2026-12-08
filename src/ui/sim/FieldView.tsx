@@ -100,7 +100,7 @@ export function FieldView({ sc, pose, els, trail, wheels, label, ghostTrail, sto
         <rect x={-8} y={-4} width={16} height={12} rx={1} fill={C.ink} />
         <polygon points={`0,${-half + 2} -5,${-half + 10} 5,${-half + 10}`} fill={C.red} />
         {wheels && (
-          <text x={0} y={-half + 17} textAnchor="middle" fontSize={5} fontWeight={700} fill={C.ink}>
+          <text x={0} y={-half - 13} textAnchor="middle" fontSize={5} fontWeight={700} fill={C.red}>
             {t('front')}
           </text>
         )}
