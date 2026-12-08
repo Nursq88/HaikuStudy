@@ -4,6 +4,8 @@
 
 Языки: русский (по умолчанию), қазақша, English. Работает офлайн как PWA, без регистрации и без сбора данных.
 
+Играть: **https://haikustudy.vercel.app** (Vercel, деплой из ветки `main`).
+
 <p>
   <img src="docs/screenshots/desktop-route.png" alt="Главная в середине курса: задача дня и маршрут сборки слева, робот на столе-чертеже справа, черновик узла обведён красным карандашом" width="640">
   <img src="docs/screenshots/mobile-lesson-error.png" alt="Урок на телефоне: колёса поставлены вместо поперечин, ошибка отмечена на чертеже, внизу разбор" width="200">
@@ -62,6 +64,8 @@ npm run build                          # dist/ с относительными �
 node scripts/serve.mjs dist 4173 /     # http://127.0.0.1:4173/
 node scripts/serve.mjs dist 4180 /HaikuStudy/   # проверка работы из подпапки
 ```
+
+Деплой на Vercel: настройки в [vercel.json](vercel.json) (сборка `npm run build`, папка `dist`, `sw.js` без кэширования). Репозиторий подключён к проекту, поэтому каждый push в `main` публикует новую версию. Вручную: `npx vercel deploy --prod`. Файл `.vercelignore` не даёт загрузить в Vercel личные материалы и секреты.
 
 Архив для любого статического хостинга:
 

@@ -1,0 +1,17 @@
+# В Vercel уходят только исходники для сборки: без личных материалов, секретов и артефактов
+.work
+.claude
+.env*
+.vercel
+node_modules
+dist
+dist-*
+release
+*.zip
+coverage
+playwright-report
+test-results
+.DS_Store
+.vscode
+.idea
+*.log
