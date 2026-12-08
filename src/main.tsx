@@ -31,10 +31,15 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
         /* без SW игра просто работает онлайн */
       });
     let reloaded = false;
-    // Перезагрузка нужна только при обновлении версии. При первом визите SW просто берёт страницу под контроль.
-    const hadController = !!navigator.serviceWorker.controller;
+    // Перезагрузка нужна только при обновлении версии. При первом визите SW просто берёт страницу под контроль,
+    // а следующая смена контроллера в этой же вкладке — уже обновление, и страницу нужно перезагрузить.
+    let controlled = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloaded || !hadController) return;
+      if (!controlled) {
+        controlled = true;
+        return;
+      }
+      if (reloaded) return;
       reloaded = true;
       window.location.reload();
     });
